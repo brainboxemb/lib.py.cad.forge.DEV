@@ -29,6 +29,7 @@ _PAIRS = [
 
 
 @pytest.mark.parametrize("pair", _PAIRS)
+@pytest.mark.verifies("VER-EDMOD-NATIVE-ALL-PAIRS", id="TEST-EDMOD-NATIVE-ALL-PAIRS")
 def test_public_cardinal_pair(pair):
     output, command = _runtime("fillet_pair_" + pair.value)
     forge = Forge()
@@ -61,6 +62,7 @@ def test_public_cardinal_pair(pair):
         ("drilled", Edges.HORIZONTAL, 10),
     ],
 )
+@pytest.mark.verifies("VER-EDMOD-NATIVE-GROUPS", id="TEST-EDMOD-NATIVE-GROUPS")
 def test_public_edge_groups(case, selector, expected):
     output, command = _runtime("fillet_group_" + case)
     forge = Forge()
@@ -96,6 +98,9 @@ def test_public_edge_groups(case, selector, expected):
     (output / "session.json").write_text(json.dumps(backend.trace, indent=2))
 
 
+@pytest.mark.verifies(
+    "VER-EDMOD-NATIVE-SOURCE-EDIT", id="TEST-EDMOD-NATIVE-SOURCE-EDIT"
+)
 def test_edge_binding_survives_upstream_dimension_edit():
     output, command = _runtime("fillet_pair_source_edit")
     forge = Forge()

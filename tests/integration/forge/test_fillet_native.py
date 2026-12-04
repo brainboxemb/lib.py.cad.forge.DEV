@@ -14,6 +14,9 @@ import pytest
         ("hole", 58268.769288058764, 58222.59526930639),
     ],
 )
+@pytest.mark.verifies(
+    "VER-EDMOD-NATIVE-FILLET-EDIT", id="TEST-EDMOD-NATIVE-FILLET-EDIT"
+)
 def test_fillet(
     kind, initial, edited, native_case, native_query, forge_session, snapshot_examples
 ):

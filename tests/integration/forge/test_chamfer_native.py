@@ -17,6 +17,9 @@ from forge.ir.model import ModelIR
         ("asymmetric", 59940, 59887.5, {"distance_mm": 3, "distance2_mm": 5}),
     ],
 )
+@pytest.mark.verifies(
+    "VER-EDMOD-NATIVE-CHAMFER-EDIT", id="TEST-EDMOD-NATIVE-CHAMFER-EDIT"
+)
 def test_chamfer_native(
     case,
     initial,
@@ -78,6 +81,9 @@ def test_chamfer_native(
         ("cylinder", Edges.HORIZONTAL, 2),
         ("hole", [(6, 0, 7.5)], 1),
     ],
+)
+@pytest.mark.verifies(
+    "VER-EDMOD-NATIVE-CHAMFER-SELECTION", id="TEST-EDMOD-NATIVE-CHAMFER-SELECTION"
 )
 def test_chamfer_uses_shared_selection(
     case, selector, count, native_case, forge_session

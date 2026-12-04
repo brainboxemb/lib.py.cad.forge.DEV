@@ -1,0 +1,17 @@
+title: Fillet, Chamfer and basic edge selection
+api: [features.fillet, features.chamfer, geometry.edges]
+specifications:
+  - id: SPEC-EDMOD-FILLET
+    statement: Round selected edges with a positive constant radius, retaining the source body identity and history.
+  - id: SPEC-EDMOD-CHAMFER
+    statement: Bevel selected edges with one positive setback or two positive adjacent-face setbacks. Retain neutral flip intent only with a second setback; native flip is currently unsupported.
+  - id: SPEC-EDMOD-SELECT
+    refines: [REQ-012]
+    statement: Select exact owner-local edge groups, parallel directions, cardinal pairs, face boundaries or fixed XYZ picks. Exclude native seams and require exact planar evidence for curved horizontal membership.
+  - id: SPEC-EDMOD-UNION
+    statement: Compose semantic selectors with addition into a single feature. Deduplicate overlapping results without silently dropping an invalid selection.
+  - id: SPEC-EDMOD-TANGENT
+    statement: Select exact edges by default. A boolean tangent_chain option explicitly requests native tangent continuation.
+  - id: SPEC-EDMOD-SAVED
+    refines: [REQ-013, REQ-014]
+    statement: Preserve supported native edge attachment, source identity and geometry through save, reopen and parameter edits.

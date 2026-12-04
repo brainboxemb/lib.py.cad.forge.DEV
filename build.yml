@@ -1,5 +1,7 @@
 schema: 1
-branch: issue/421-archive-parked-milestone
+branch: issue/374-edge-modifier-specification
 steps: [step0092]
-layers: [static]
+layers: [static, unit, integration, docs, backend]
 run_strategy: fail-fast
+model_collections: [edges, edge-lineage]
+risk_reason: "Map existing fillet, chamfer, group and tangent-chain proofs without changing inventory."

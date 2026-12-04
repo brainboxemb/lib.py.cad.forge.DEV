@@ -1,0 +1,121 @@
+verifications:
+  - id: VER-EDMOD-FILLET-INTENT
+    verifies: [SPEC-EDMOD-FILLET]
+    owner: unit.legacy
+    method: "Inspect a named body's top-face fillet intent."
+    criteria:
+      - "Name, exact top-face selection and original serialized source are retained."
+  - id: VER-EDMOD-INVALID-RADIUS
+    verifies: [SPEC-EDMOD-FILLET]
+    owner: unit.legacy
+    method: "Request four invalid radii."
+    criteria:
+      - "Zero, negative, nonfinite and boolean values raise ForgeError."
+  - id: VER-EDMOD-EMPTY-SELECTION
+    verifies: [SPEC-EDMOD-SELECT]
+    owner: unit.legacy
+    method: "Author a fillet with no explicit edge points."
+    criteria:
+      - "ForgeError is raised."
+  - id: VER-EDMOD-SEAM-EXCLUSION
+    verifies: [SPEC-EDMOD-SELECT, BKS-SC-EDMOD-SELECT]
+    owner: unit.legacy
+    method: "Resolve exact synthetic planar and hole topology."
+    criteria:
+      - "Vertical excludes the seam; top includes the expected two boundaries; missing bottom fails."
+  - id: VER-EDMOD-CARDINAL-INTENT
+    verifies: [SPEC-EDMOD-SELECT]
+    owner: unit.legacy
+    method: "Inspect a front-left pair and a normalized direction."
+    criteria:
+      - "Neutral pair names and vector normalization agree; invalid one- and three-face anchors raise ForgeError."
+  - id: VER-EDMOD-CURVED-GROUP
+    verifies: [SPEC-EDMOD-SELECT, BKS-SC-EDMOD-SELECT]
+    owner: unit.legacy
+    method: "Resolve groups in controlled topology containing planar edges, curved rim and seam."
+    criteria:
+      - "Exact vertical, parallel, horizontal, all and cardinal results agree with independent edge indices."
+  - id: VER-EDMOD-INVALID-CHAMFER
+    verifies: [SPEC-EDMOD-CHAMFER]
+    owner: unit.legacy
+    method: "Request four invalid second-distance or flip combinations."
+    criteria:
+      - "Each raises ForgeError."
+  - id: VER-EDMOD-CHAMFER-INTENT
+    verifies: [SPEC-EDMOD-CHAMFER]
+    owner: unit.legacy
+    method: "Inspect an asymmetric chamfer with neutral flip intent."
+    criteria:
+      - "Kind, both setbacks, flip and cardinal pair remain in neutral geometry."
+  - id: VER-EDMOD-SC-FLIP-REJECTION
+    verifies: [BKS-SC-EDMOD-COMMAND]
+    owner: unit.legacy
+    method: "Translate a flipped asymmetric chamfer."
+    criteria:
+      - "The backend rejects it with BACKEND_UNSUPPORTED_OPERATION before geometry planning."
+  - id: VER-EDMOD-UNION
+    verifies: [SPEC-EDMOD-UNION, BKS-SC-EDMOD-SELECT]
+    owner: unit.legacy
+    method: "Resolve overlapping selectors and a union with a missing face."
+    criteria:
+      - "The union deduplicates to two edge indices and invalid member causes failure."
+  - id: VER-EDMOD-TANGENT-WIRE
+    verifies: [SPEC-EDMOD-TANGENT, BKS-SC-EDMOD-COMMAND]
+    owner: unit.legacy
+    method: "Lower both modifiers for both tangent-chain values."
+    criteria:
+      - "Neutral flag, serialization and bound native payload retain each exact boolean."
+  - id: VER-EDMOD-INVALID-TANGENT
+    verifies: [SPEC-EDMOD-TANGENT]
+    owner: unit.legacy
+    method: "Pass three nonboolean tangent-chain values to each modifier."
+    criteria:
+      - "All six invalid requests raise ForgeError."
+  - id: VER-EDMOD-NATIVE-FILLET-EDIT
+    verifies: [SPEC-EDMOD-FILLET, SPEC-EDMOD-SAVED]
+    owner: integration.forge
+    method: "Execute vertical, top and hole rim fillet examples and edit radius after reopening."
+    criteria:
+      - "Expected IR agrees; one closed body retains identity and independently expected volumes at both radii."
+  - id: VER-EDMOD-NATIVE-CHAMFER-EDIT
+    verifies: [SPEC-EDMOD-CHAMFER, SPEC-EDMOD-SAVED]
+    owner: integration.forge
+    method: "Execute equal and asymmetric chamfer examples and change saved setbacks."
+    criteria:
+      - "Expected IR and one closed body identity agree, with independent material volumes before and after the edit. Volume alone does not establish asymmetric face orientation."
+  - id: VER-EDMOD-NATIVE-CHAMFER-SELECTION
+    verifies: [SPEC-EDMOD-SELECT, BKS-SC-EDMOD-COMMAND]
+    owner: integration.forge
+    method: "Chamfer seven known selectors, including circular and hole rims."
+    criteria:
+      - "Closed positive-volume body and one native chamfer command with exact expected pick count, distance 1 and no radius, distance2 or flip fields."
+  - id: VER-EDMOD-NATIVE-ALL-PAIRS
+    verifies: [SPEC-EDMOD-SELECT, BKS-SC-EDMOD-SELECT]
+    owner: native.legacy
+    method: "Fillet each of twelve perpendicular cardinal face pairs."
+    criteria:
+      - "One distinct native pick and independent one-edge removed-volume formula agree on every closed body."
+  - id: VER-EDMOD-NATIVE-GROUPS
+    verifies: [SPEC-EDMOD-SELECT, BKS-SC-EDMOD-SELECT]
+    owner: native.legacy
+    method: "Execute eight edge groups on regular, rotated, diagonal, round and drilled bodies."
+    criteria:
+      - "Expected distinct pick counts and closed reduced volumes agree; four linear-group cases also satisfy exact independent removed-volume formulas."
+  - id: VER-EDMOD-NATIVE-SOURCE-EDIT
+    verifies: [SPEC-EDMOD-SAVED]
+    owner: native.legacy
+    method: "Fillet one cardinal edge and edit source height twice after reopening."
+    criteria:
+      - "One initial native pick and independent closed material volumes at both edited heights agree."
+  - id: VER-EDMOD-NATIVE-TANGENT
+    verifies: [SPEC-EDMOD-TANGENT, SPEC-EDMOD-SAVED]
+    owner: native.legacy
+    method: "Compare exact and tangent-chain fillet/chamfer on the concave CornerBracket and edit saved depth."
+    criteria:
+      - "Two modifiers with two selected references and the exact native flag, independent bounds, positive propagation volume difference and expected saved depth volume change are observed."
+  - id: VER-EDMOD-NATIVE-SETBACK-ORIENTATION
+    verifies: [SPEC-EDMOD-CHAMFER, SPEC-EDMOD-FILLET]
+    owner: integration.forge
+    method: "Measure the rounded radius and two unequal chamfer face setback distances from actual native geometry."
+    criteria:
+      - "Independently identify the two adjacent faces, measure which face received each setback and verify the actual fillet radius. Existing mapped volume evidence alone does not prove these measurements."

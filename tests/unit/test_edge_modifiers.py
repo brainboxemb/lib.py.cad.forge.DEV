@@ -6,6 +6,7 @@ from forge import FRONT, LEFT, Anchor, Axis, Box, Edges, Faces, ForgeError, Vect
 from forge.backend.solidcraft.edges import select_edges
 
 
+@pytest.mark.verifies("VER-EDMOD-FILLET-INTENT", id="TEST-EDMOD-FILLET-INTENT")
 def test_fillet_preserves_source_and_selection():
     source = Box(80, 50, 15, name="Plate")
     result = source.fillet(2, edges=Edges.from_faces(Faces.TOP)).to_ir().to_dict()
@@ -15,16 +16,19 @@ def test_fillet_preserves_source_and_selection():
 
 
 @pytest.mark.parametrize("radius", [0, -1, float("nan"), True])
+@pytest.mark.verifies("VER-EDMOD-INVALID-RADIUS", id="TEST-EDMOD-INVALID-RADIUS")
 def test_invalid_radius(radius):
     with pytest.raises(ForgeError):
         Box(80, 50, 15).fillet(radius)
 
 
+@pytest.mark.verifies("VER-EDMOD-EMPTY-SELECTION", id="TEST-EDMOD-EMPTY-SELECTION")
 def test_empty_selection_rejected():
     with pytest.raises(ForgeError):
         Box(80, 50, 15).fillet(2, edges=[])
 
 
+@pytest.mark.verifies("VER-EDMOD-SEAM-EXCLUSION", id="TEST-EDMOD-SEAM-EXCLUSION")
 def test_select_edges_excludes_seams_and_includes_hole_rim():
     faces = [
         {"name": "top", "exact": True, "plane_normal": [0, 0, 1]},
@@ -56,6 +60,7 @@ def test_select_edges_excludes_seams_and_includes_hole_rim():
         select_edges(Edges.from_faces(Faces.BOTTOM), edges, faces)
 
 
+@pytest.mark.verifies("VER-EDMOD-CARDINAL-INTENT", id="TEST-EDMOD-CARDINAL-INTENT")
 def test_consumer_cardinal_pair_and_direction_ir():
     selection = Box(80, 50, 15).fillet(2, edges=FRONT + LEFT).to_ir().to_dict()
     assert selection["geometry"]["edges"]["kind"] == "pair"
@@ -67,6 +72,7 @@ def test_consumer_cardinal_pair_and_direction_ir():
         Box(80, 50, 15).fillet(2, edges=Anchor.FRONT_TOP_LEFT)
 
 
+@pytest.mark.verifies("VER-EDMOD-CURVED-GROUP", id="TEST-EDMOD-CURVED-GROUP")
 def test_group_selection_with_curved_adjacency():
     faces = [
         {"name": "top", "exact": True, "plane_normal": [0, 0, 1]},
@@ -124,11 +130,13 @@ def test_group_selection_with_curved_adjacency():
         {"flip": 1, "distance2": 2},
     ],
 )
+@pytest.mark.verifies("VER-EDMOD-INVALID-CHAMFER", id="TEST-EDMOD-INVALID-CHAMFER")
 def test_invalid_chamfer_options(options):
     with pytest.raises(ForgeError):
         Box(80, 50, 15).chamfer(1, **options)
 
 
+@pytest.mark.verifies("VER-EDMOD-CHAMFER-INTENT", id="TEST-EDMOD-CHAMFER-INTENT")
 def test_asymmetric_chamfer_intent():
     body = Box(80, 50, 15)
     result = body.chamfer(2, distance2=4, flip=True, edges=FRONT + LEFT)
@@ -140,6 +148,7 @@ def test_asymmetric_chamfer_intent():
     assert geometry["edges"]["kind"] == "pair"
 
 
+@pytest.mark.verifies("VER-EDMOD-SC-FLIP-REJECTION", id="TEST-EDMOD-SC-FLIP-REJECTION")
 def test_unqualified_native_flip_is_rejected_before_geometry_plan():
     from forge.backend.solidcraft.translators import ShapeTranslator
     from forge.ir.model import ModelIR
@@ -150,6 +159,7 @@ def test_unqualified_native_flip_is_rejected_before_geometry_plan():
     assert caught.value.code == "BACKEND_UNSUPPORTED_OPERATION"
 
 
+@pytest.mark.verifies("VER-EDMOD-UNION", id="TEST-EDMOD-UNION")
 def test_group_selects_union_without_dropping_invalid_member():
     faces = [
         {"name": "top", "exact": True, "plane_normal": [0, 0, 1]},
@@ -169,6 +179,7 @@ def test_group_selects_union_without_dropping_invalid_member():
 
 @pytest.mark.parametrize("kind", ["fillet", "chamfer"])
 @pytest.mark.parametrize("chain", [False, True])
+@pytest.mark.verifies("VER-EDMOD-TANGENT-WIRE", id="TEST-EDMOD-TANGENT-WIRE")
 def test_tangent_chain_intent_and_native_command(kind, chain):
     from forge.backend.solidcraft.translators import ShapeTranslator
     from forge.ir.model import ModelIR
@@ -185,6 +196,7 @@ def test_tangent_chain_intent_and_native_command(kind, chain):
 
 @pytest.mark.parametrize("kind", ["fillet", "chamfer"])
 @pytest.mark.parametrize("value", [1, None, "true"])
+@pytest.mark.verifies("VER-EDMOD-INVALID-TANGENT", id="TEST-EDMOD-INVALID-TANGENT")
 def test_tangent_chain_requires_boolean(kind, value):
     with pytest.raises(ForgeError):
         getattr(Box(80, 50, 15), kind)(1, tangent_chain=value)

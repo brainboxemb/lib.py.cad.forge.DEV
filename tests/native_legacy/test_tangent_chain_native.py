@@ -14,6 +14,7 @@ from forge.ir.model import ModelIR
 
 
 @pytest.mark.parametrize("kind", ["chamfer", "fillet"])
+@pytest.mark.verifies("VER-EDMOD-NATIVE-TANGENT", id="TEST-EDMOD-NATIVE-TANGENT")
 def test_tangent_chain_corner_bracket(kind):
     output, command = _runtime("tangent_chain_" + kind)
     volumes = {}

@@ -1,0 +1,8 @@
+backend: solidcraft
+specifications:
+  - id: BKS-SC-EDMOD-SELECT
+    realizes: [SPEC-EDMOD-SELECT, SPEC-EDMOD-UNION]
+    statement: Resolve semantic selectors from observed exact native edge and face evidence, reject missing selections, exclude seams and deduplicate native picks.
+  - id: BKS-SC-EDMOD-COMMAND
+    realizes: [SPEC-EDMOD-FILLET, SPEC-EDMOD-CHAMFER, SPEC-EDMOD-TANGENT]
+    statement: Send one native solid.fillet or solid.chamfer feature with the resolved edge references, appropriate radius or distance fields and explicit tangent-chain behavior. Reject unsupported flip before native execution.
