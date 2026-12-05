@@ -75,3 +75,16 @@ IDs were renamed by an added layout parameter. Retain the original test
 function and its two parameters; add a separate DHF function with the same
 shared assertion body. No original assertion or historical test identity
 change is intended. Requalify and compare the actual inventory.
+
+## Coordinated delivery of Changes 0188 and 0190
+
+The two independently qualified candidates share the Pages renderer and
+specification loader. Combine their exact approved payloads on this existing
+DHF branch; relocate all three Configuration sources and Change 0188, retain
+their reader metadata, and compose both non-overlapping code changes. Keep
+root API, product CAD source, accepted step and history unchanged. The only
+native test-source difference is the already qualified two screenshot captures
+from Change 0188. Run static, unit and documentation checks first, then full
+primary qualification before staging for the next compatible modeling snapshot.
+Keep #456 as the presentation review record until combined checks succeed.
+Do not merge into the archived S95 or interfere with the independent S96 work.

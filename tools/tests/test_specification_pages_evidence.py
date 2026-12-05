@@ -27,7 +27,7 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     page = (tmp_path / "specifications/features/shell/index.md").read_text(
         encoding="utf-8"
     )
-    assert page.index("Functional specification") < page.index("API definition")
+    assert page.index("## Expected behavior") < page.index("API definition")
     assert page.index("API definition") < page.index("Backend specification")
     assert "shell(thickness, *, open=Faces.TOP)" in page
     assert "Faces.INNER_BOTTOM" in page
@@ -36,6 +36,16 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert f"/blob/{SOURCE}/tests/test_shell.py#L12" in page
     assert f"/blob/{BUILD}/{STEP}/tests/backend.xml" in page
     assert "Evidence: **Unmapped**." in page
+    assert "2 verification obligations" in page
+    assert 'forge-record "ver-shell" "Measure the resulting body"' in page
+    assert '"Forge native" "ok" "1 passed"' in page
+    assert 'forge-record "ver-unmapped" "Unmapped"' in page
+    assert '"Forge native" "unknown" "Unmapped"' in page
+    assert "\n# Shell\n" not in page
+    assert "### Measure the resulting body" not in page
+    assert "API definition — signatures, parameters and examples" in page
+    assert page.index("## Shell") < page.index("## Expected behavior")
+    assert "[`BKS-SC-SHELL`](#bks-sc-shell)" in page
     matrix = (tmp_path / "specifications/verification-matrix/index.md").read_text(
         encoding="utf-8"
     )
@@ -197,6 +207,7 @@ def _artifacts() -> dict[str, str]:
         "verifications": [
             {
                 "id": "VER-SHELL",
+                "title": "Measure the resulting body",
                 "verifies": ["BKS-SC-SHELL"],
                 "owner": "integration.forge",
                 "method": "Measure body.",

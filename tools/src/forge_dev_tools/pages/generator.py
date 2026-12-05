@@ -623,6 +623,36 @@ class SiteGenerator:
                 if target in evidence:
                     links[name] = self._link(build, target)
             op["evidence"] = links
+            for example in op["examples"]:
+                filename = example.get("file", "")
+                if not re.fullmatch(r"examples/[a-zA-Z0-9_/-]+/model\.py", filename):
+                    continue
+                prefix = f"{step}/{filename.removesuffix('model.py')}"
+                artifacts = {}
+                for name, label in (
+                    ("model.sc", "Native model"),
+                    ("verification.json", "Geometry verification"),
+                    ("restored.sc", "Reopened and restored model"),
+                    ("reopen-session.json", "Saved-edit trace"),
+                ):
+                    target = prefix + name
+                    if target in evidence:
+                        artifacts[label] = self._link(build, target)
+                example["artifacts"] = artifacts
+                raw = self._repo.replace(
+                    "https://github.com/", "https://raw.githubusercontent.com/"
+                ).removesuffix("/blob")
+                if prefix + "preview.png" in evidence:
+                    target = quote(prefix + "preview.png", safe="/")
+                    example["preview"] = f"{raw}/{build}/{target}"
+                variants = ("preview-medium.png", "preview-small.png")
+                if filename == "examples/configured_body/model.py" and all(
+                    prefix + name in evidence for name in variants
+                ):
+                    example["variant_previews"] = [
+                        f"{raw}/{build}/{quote(prefix + name, safe='/')}"
+                        for name in variants
+                    ]
         return data
 
     def _matches_step(
@@ -874,85 +904,18 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             for item in specs["verifications"]
             if targets.intersection(item["verifies"])
         ]
-        lines = [
-            f"# {_cell(family['title'])}",
-            "",
-            "## Functional specification",
-            "",
-            "| ID | Behavior |",
-            "| --- | --- |",
-        ]
-        for clause in clauses:
-            lines.append(f"| {_cell(clause['id'])} | {_cell(clause['statement'])} |")
-        lines.append("")
-        if selected or selected_geometry:
-            lines.extend(
-                [
-                    f"[Standalone API Reference]({api_path})",
-                    "",
-                    render_reference(
-                        {**data, "operations": selected},
-                        geometry_path=api_path + "geometry/",
-                        section_heading="API definition",
-                        selected_geometry=selected_geometry,
-                    ),
-                ]
-            )
-        lines.extend(["", "## Backend specification", ""])
-        for backend in sorted({item["backend"] for item in backends}):
-            lines.extend([f"### {_cell(backend)}", ""])
-            for item in backends:
-                if item["backend"] == backend:
-                    lines.extend(
-                        [
-                            f"**{_cell(item['id'])}** — {_cell(item['statement'])}",
-                            "",
-                            "Realizes: " + _cell(", ".join(item["realizes"])),
-                            "",
-                        ]
-                    )
-        if not backends:
-            lines.extend(["No backend specification available.", ""])
-        lines.extend(
-            [
-                "## Verification specification",
-                "",
-                "Test markers declare intent; observed outcomes do not by themselves "
-                "prove assertion adequacy. API example evidence is separate.",
-                "",
-            ]
+        lines = _family_reading_view(
+            data,
+            family,
+            selected,
+            selected_geometry,
+            clauses,
+            backends,
+            verifications,
+            api_path,
         )
-        observed = data.get("verification")
-        if data.get("verification_warning"):
-            lines.extend([_cell(data["verification_warning"]), ""])
-        if observed is not None:
-            if observed["exploratory"] or not observed["source_clean"]:
-                lines.extend(
-                    ["**Diagnostic evidence only** (focused or dirty source).", ""]
-                )
-            if runtime := observed.get("runtime"):
-                lines.extend([f"Native runtime: {_cell(runtime['cli_version'])}.", ""])
         for item in verifications:
             family_links.setdefault(item["id"], []).append((key, family["title"]))
-            lines.extend(
-                [
-                    f"### {_cell(item['id'])} {{#{item['id'].lower()}}}",
-                    "",
-                    "Verifies: " + _cell(", ".join(item["verifies"])),
-                    "",
-                    f"Owner: {_cell(item['owner'])}",
-                    "",
-                    _cell(item["method"]),
-                    "",
-                    "**Acceptance criteria**",
-                    "",
-                    *[f"- {_cell(criterion)}" for criterion in item["criteria"]],
-                    "",
-                ]
-            )
-            lines.extend(_verification_cases(item["id"], observed))
-        if not verifications:
-            lines.append("No verification specification available.")
         _page(root / key / "index.md", family["title"], "\n".join(lines))
     for key, children in navigation.items():
         title = (
@@ -969,6 +932,262 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             lines.extend(["", "[Verification matrix](verification-matrix/)"])
         _page(root / key / "_index.md", title, "\n".join(lines))
     _verification_matrix(root, data, family_links)
+
+
+def _family_reading_view(
+    data: dict[str, Any],
+    family: dict[str, Any],
+    selected: list[dict[str, Any]],
+    selected_geometry: list[dict[str, Any]],
+    clauses: list[dict[str, Any]],
+    backends: list[dict[str, Any]],
+    verifications: list[dict[str, Any]],
+    api_path: str,
+) -> list[str]:
+    """Start with a modeling task; keep the controlled records one click away."""
+    observed = data.get("verification")
+    guide = family.get("guide", {})
+    primary = next(
+        (op for op in selected if op["id"] == guide.get("example_api")),
+        selected[0] if selected else None,
+    )
+    overview = guide.get("overview")
+    if overview is None and primary is not None:
+        overview = primary.get("summary", primary["description"])
+    lines = [_cell(overview), ""] if overview else []
+    links = []
+    if selected or selected_geometry:
+        links.append(f"[API reference]({api_path})")
+    links.extend(
+        [
+            "[Expected behavior](#expected-behavior)",
+            "[Verification evidence](#verification-evidence)",
+        ]
+    )
+    lines.extend([" · ".join(links), ""])
+    if primary is not None and primary["examples"]:
+        example = primary["examples"][0]
+        lines.extend(
+            [
+                f"## {_cell(guide.get('example_title', example['name']))}",
+                "",
+            ]
+        )
+        if guide.get("example_intro"):
+            lines.extend([_cell(guide["example_intro"]), ""])
+        code = _code(example["code"], "python")
+        diagram = _box_configuration_diagram(example)
+        if diagram:
+            lines.extend([diagram, "", code, "", "{{< /forge-size-example >}}", ""])
+        else:
+            lines.extend([code, ""])
+        if guide.get("example_result"):
+            lines.extend([_cell(guide["example_result"]), ""])
+        if example.get("artifacts"):
+            lines.extend(
+                [
+                    " · ".join(
+                        f"[{_cell(label)}]({url})"
+                        for label, url in example["artifacts"].items()
+                    ),
+                    "",
+                ]
+            )
+        if variants := example.get("variant_previews"):
+            if len(variants) == 2:
+                args = " ".join(json.dumps(url) for url in variants)
+                lines.extend(
+                    [
+                        f"{{{{< forge-variant-previews {args} >}}}}",
+                        "",
+                    ]
+                )
+        elif example.get("preview"):
+            url = example["preview"]
+            lines.extend([f"![Native model preview]({url})", ""])
+    lines.extend(
+        [
+            "## Expected behavior",
+            "",
+            "| Behavior | What Forge must do |",
+            "| --- | --- |",
+        ]
+    )
+    for clause in clauses:
+        title = _spec_title(clause)
+        anchor = clause["id"].lower()
+        label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title, ensure_ascii=False)} >}}}}'
+        lines.append(f"| {label} | {_cell(clause['statement'])} |")
+    lines.append("")
+    if selected or selected_geometry:
+        lines.extend(
+            [
+                '{{< forge-details "API definition — signatures, parameters and examples" >}}',
+                "",
+                f"[Standalone API Reference]({api_path})",
+                "",
+                render_reference(
+                    {**data, "operations": selected},
+                    geometry_path=api_path + "geometry/",
+                    section_heading="API definition",
+                    selected_geometry=selected_geometry,
+                ),
+                "",
+                "{{< /forge-details >}}",
+                "",
+            ]
+        )
+    spec_ids = {item["id"] for item in clauses}
+    if backends:
+        lines.extend(
+            [
+                '{{< forge-details "Backend specification — how the contract is realized" >}}',
+                "",
+                "| Backend / contract | Required behavior |",
+                "| --- | --- |",
+            ]
+        )
+        for item in backends:
+            title = f"{_cell(item['backend'])} · {_spec_title(item)}"
+            anchor = item["id"].lower()
+            label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title, ensure_ascii=False)} >}}}}'
+            lines.append(
+                f"| {label} | {_cell(item['statement'])} "
+                f"Realizes: {_spec_refs(item['realizes'], spec_ids)} |"
+            )
+        lines.extend(["", "{{< /forge-details >}}", ""])
+    lines.extend(
+        [
+            "## Verification evidence",
+            "",
+            f"**{len(verifications)} verification obligations** · "
+            f"{len(clauses)} functional specifications · "
+            f"{len(backends)} backend specifications",
+            "",
+            f"Snapshot: **{_cell(data['step'])}** · "
+            f"Qualification: **{_cell(data.get('qualification', 'unavailable'))}**",
+            "",
+            f"Qualified source: `{_cell(data.get('source_sha', 'Unavailable'))}`",
+            "",
+            "Expand a check to see its acceptance criteria, test implementation "
+            "and observed cases. A declared test is not evidence that it passed "
+            "or that its assertions are sufficient.",
+            "",
+        ]
+    )
+    if data.get("verification_warning"):
+        lines.extend([_cell(data["verification_warning"]), ""])
+    if observed is not None:
+        if observed["exploratory"] or not observed["source_clean"]:
+            lines.extend(
+                ["**Diagnostic evidence only** (focused or dirty source).", ""]
+            )
+        if runtime := observed.get("runtime"):
+            lines.extend([f"Native runtime: {_cell(runtime['cli_version'])}.", ""])
+    matrix_path = "../" * len(family["key"].split("/")) + "verification-matrix/"
+    lines.extend([f"[Full verification matrix]({matrix_path})", ""])
+    local_ids = spec_ids | {item["id"] for item in backends}
+    for item in verifications:
+        identifier = item["id"]
+        title = _spec_title(item)
+        outcome = _verification_summary(identifier, observed)
+        state = _verification_state(outcome)
+        owner = _owner_title(item["owner"])
+        header = " ".join(
+            json.dumps(value, ensure_ascii=False)
+            for value in (identifier.lower(), title, owner, state, outcome)
+        )
+        lines.extend(
+            [
+                f"{{{{< forge-record {header} >}}}}",
+                "",
+                _cell(item["method"]),
+                "",
+                "**Acceptance criteria**",
+                "",
+                *[f"- {_cell(criterion)}" for criterion in item["criteria"]],
+                "",
+                f"Verification ID: `{identifier}`",
+                "",
+                "Verifies: " + _spec_refs(item["verifies"], local_ids),
+                "",
+                f"Owner: {_cell(item['owner'])}",
+                "",
+                *_verification_cases(identifier, observed),
+                "{{< /forge-record >}}",
+                "",
+            ]
+        )
+    if not verifications:
+        lines.append("No verification specification available.")
+    lines.extend(
+        [
+            '{{< forge-details "Controlled specification references" >}}',
+            "",
+            "| Identity | Contract | Refines / realizes |",
+            "| --- | --- | --- |",
+        ]
+    )
+    for item in [*clauses, *backends]:
+        identifier = item["id"]
+        refs = item.get("refines", item.get("realizes", []))
+        lines.append(
+            f"| [`{identifier}`](#{identifier.lower()}) | {_spec_title(item)} | "
+            f"{_spec_refs(refs, local_ids) or '—'} |"
+        )
+    lines.extend(["", "{{< /forge-details >}}", ""])
+    return lines
+
+
+def _box_configuration_diagram(example: dict[str, Any]) -> str | None:
+    """Draw only the bounded one-box, two-row size example from declared IR."""
+    expected = example.get("expected", {})
+    objects = expected.get("objects", [])
+    config = expected.get("configuration", {})
+    if len(objects) != 1 or len(config.get("columns", [])) != 1:
+        return None
+    geometry = objects[0].get("geometry", {})
+    length = geometry.get("length")
+    if geometry.get("type") != "box" or not isinstance(length, dict):
+        return None
+    if length.get("type") != "parameter" or length.get("unit") != "mm":
+        return None
+    if config["columns"] != ["parameter:" + str(length.get("name", ""))] or config.get(
+        "drives"
+    ):
+        return None
+    rows = config.get("rows", {})
+    if not isinstance(rows, dict) or len(rows) != 2:
+        return None
+    if any(
+        not re.fullmatch(r"[A-Za-z0-9 _-]+", name)
+        or not isinstance(values, list)
+        or len(values) != 1
+        for name, values in rows.items()
+    ):
+        return None
+    width, height = geometry.get("width"), geometry.get("height")
+    lengths = [values[0] for values in rows.values()]
+    dimensions = [*lengths, width, height]
+    if any(
+        type(value) not in (int, float) or not 0 < value < 1000000
+        for value in dimensions
+    ):
+        return None
+    scale = min(216 / max(lengths), 48 / width)
+    args = []
+    for (name, _), value in zip(rows.items(), lengths, strict=True):
+        args.extend(
+            [
+                json.dumps(name),
+                json.dumps(
+                    f"{value:g} × {width:g} × {height:g} mm", ensure_ascii=False
+                ),
+                f"{value * scale:.3f}",
+            ]
+        )
+    args.append(f"{width * scale:.3f}")
+    return "{{< forge-size-example " + " ".join(args) + " >}}"
 
 
 def _verification_matrix(
@@ -1036,6 +1255,70 @@ def _verification_matrix(
     _page(
         root / "verification-matrix/index.md", "Verification matrix", "\n".join(lines)
     )
+
+
+def _spec_title(record: dict[str, Any]) -> str:
+    """Prefer a source-authored title; older evidence keeps an ID-derived label."""
+    if record.get("title"):
+        return _cell(record["title"])
+    identifier = record["id"]
+    parts = identifier.split("-")
+    offset = 3 if identifier.startswith("BKS-") else 2
+    words = parts[offset:] or parts[-1:]
+    return _cell(" ".join(words).capitalize())
+
+
+def _spec_refs(identifiers: list[str], local: set[str]) -> str:
+    return ", ".join(
+        f"[`{item}`](#{item.lower()})" if item in local else f"`{_cell(item)}`"
+        for item in identifiers
+    )
+
+
+def _owner_title(owner: str) -> str:
+    return {
+        "unit.frontend": "Frontend unit",
+        "unit.backend": "Backend unit",
+        "unit.ir": "IR unit",
+        "unit.shared": "Shared unit",
+        "unit.legacy": "Legacy unit",
+        "native.legacy": "Legacy native",
+        "integration.source": "Source integration",
+        "integration.forge": "Forge native",
+        "integration.backend.solidcraft": "SolidCraft native",
+    }.get(owner, _cell(owner))
+
+
+def _verification_summary(identifier: str, observed: dict[str, Any] | None) -> str:
+    """Summarize observed cases only; a declared marker is not a pass."""
+    if observed is None:
+        return "Mapping unavailable"
+    tests = [
+        test for test in observed.get("tests", []) if identifier in test["verifies"]
+    ]
+    if not tests:
+        return "Unmapped"
+    counts: dict[str, int] = {}
+    for test in tests:
+        if not test["cases"]:
+            counts["not collected"] = counts.get("not collected", 0) + 1
+        for case in test["cases"]:
+            status = case["status"]
+            counts[status] = counts.get(status, 0) + 1
+    return ", ".join(
+        f"{count} {_cell(status)}" for status, count in sorted(counts.items())
+    )
+
+
+def _verification_state(summary: str) -> str:
+    """Style observed outcomes without converting partial or missing evidence to pass."""
+    if re.fullmatch(r"[0-9]+ passed", summary):
+        return "ok"
+    if "failed" in summary or "error" in summary:
+        return "failed"
+    if summary in {"Mapping unavailable", "Unmapped"}:
+        return "unknown"
+    return "pending"
 
 
 def _verification_cases(identifier: str, observed: dict[str, Any] | None) -> list[str]:
