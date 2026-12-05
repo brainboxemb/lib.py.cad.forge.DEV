@@ -66,7 +66,7 @@ from forge.ir.shape import (
 )
 from forge.ir.sketch import SketchIR
 from forge.shared.diagnostics import ForgeError
-from forge.shared.geometry import Edges, Faces
+from forge.shared.geometry import Edges, Faces, Plane
 from forge.shared.geometry.frame import Frame
 from forge.shared.geometry.rotation import Matrix4, about_point
 
@@ -915,6 +915,34 @@ class ShapeTranslator:
             left = self._realize(geometry.left, position, commands, copies)
             extrusion = self._extrude.translate(right_geometry)
             command = replace(extrusion.command, operation=geometry.operation)
+            commands.append(
+                PlannedCommand(
+                    command, left, extrusion=extrusion, expected_name=shape.name
+                )
+            )
+            return len(commands) - 1
+        if (
+            geometry.operation == "cut"
+            and isinstance(right_geometry, ExtrudeIR)
+            and isinstance(right_geometry.source, SketchIR)
+            and isinstance(right_geometry.source.plane, Plane)
+            and len(right_geometry.source.entities) > 1
+            and not right_geometry.source.patterns
+            and not right_geometry.through_all
+            and position == (0, 0, 0)
+            and geometry.right.position == (0, 0, 0)
+            and geometry.right.name is None
+            and geometry.right.feature_name is None
+            and geometry.right.operation_name is None
+            and geometry.right.material is None
+            and geometry.right.appearance is None
+            and id(geometry.right) not in copies.dependencies
+        ):
+            # A detached multi-region tool need not create separate bodies.
+            # Bind its native extrusion directly to the material receiver.
+            left = self._realize(geometry.left, position, commands, copies)
+            extrusion = self._extrude.translate(right_geometry)
+            command = replace(extrusion.command, operation="cut")
             commands.append(
                 PlannedCommand(
                     command, left, extrusion=extrusion, expected_name=shape.name

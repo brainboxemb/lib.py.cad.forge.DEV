@@ -5,6 +5,7 @@ import pytest
 from forge import Edges, Faces, ForgeError, Plane, Rectangle2D
 
 
+@pytest.mark.verifies("VER-JOINEDGE-INTENT", id="TEST-JOINEDGE-INTENT")
 def test_join_between_retains_order_and_original_receiver():
     """Given: A named base and a moved lip with a mirrored independent copy.
     When: Combine two ordered operand-scoped selectors on the joined body.
@@ -31,6 +32,7 @@ def test_join_between_retains_order_and_original_receiver():
     ]
 
 
+@pytest.mark.verifies("VER-JOINEDGE-OVERLOADS", id="TEST-JOINEDGE-OVERLOADS")
 def test_old_between_overloads_are_unchanged():
     """Given: Existing named and cardinal selectors and new scoped directions.
     When: Construct each independently, including equal scoped directions.
@@ -65,6 +67,7 @@ def test_old_between_overloads_are_unchanged():
         ("Base", Faces.BACK, (Faces.RIGHT, Faces.BACK)),
     ],
 )
+@pytest.mark.verifies("VER-JOINEDGE-INVALID", id="TEST-JOINEDGE-INVALID")
 def test_invalid_scoped_selector_fails(first, second, faces):
     """Given: Invalid named operand roles or cardinal directions.
     When: Construct the scoped selector.
@@ -78,6 +81,7 @@ def test_invalid_scoped_selector_fails(first, second, faces):
     "receiver, tool",
     [("Lip", "Base"), ("Base", "Missing"), ("Other", "Lip")],
 )
+@pytest.mark.verifies("VER-JOINEDGE-ROLES", id="TEST-JOINEDGE-ROLES")
 def test_join_requires_exact_source_roles(receiver, tool):
     """Given: A named original receiver and one joined tool.
     When: Request an unrelated or reversed source role.
@@ -93,6 +97,7 @@ def test_join_requires_exact_source_roles(receiver, tool):
         )
 
 
+@pytest.mark.verifies("VER-JOINEDGE-HISTORY", id="TEST-JOINEDGE-HISTORY")
 def test_join_rejects_repeated_roles_and_intervening_cut():
     """Given: Repeated tool labels or a cut after an otherwise valid join.
     When: Select an edge by the named Boolean operands.

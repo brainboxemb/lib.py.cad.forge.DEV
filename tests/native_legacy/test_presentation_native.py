@@ -15,6 +15,7 @@ from forge.ir.model import ModelIR
 
 
 @pytest.mark.parametrize("appearance_first", [False, True])
+@pytest.mark.verifies("VER-PRES-BODY-NATIVE", id="TEST-PRES-BODY-NATIVE")
 def test_public_final_body_presentation(appearance_first):
     output, command = _runtime(f"public_presentation_{appearance_first}")
     body = Box(20, 10, 10, name="Part") - Cylinder(d=4, h=20)
@@ -48,6 +49,7 @@ def test_public_final_body_presentation(appearance_first):
         forge.save(output / "model.sc")
 
 
+@pytest.mark.verifies("VER-PRES-COPY-NATIVE", id="TEST-PRES-COPY-NATIVE")
 def test_public_copy_material_reuse_and_saved_edit():
     output, command = _runtime("public_presentation_copy")
     original = Box(20, 10, Parameter("height_mm", 10), name="Original")
@@ -89,6 +91,7 @@ def test_public_copy_material_reuse_and_saved_edit():
         fresh.save(output / "edited.sc")
 
 
+@pytest.mark.verifies("VER-PRES-BODY-CONFLICT", id="TEST-PRES-BODY-CONFLICT")
 def test_public_conflicting_materials_fail_before_geometry():
     output, command = _runtime("public_presentation_conflict")
     one = Box(10, 10, 10, name="One").with_material("PETG", density_g_cm3=1.27)
@@ -103,6 +106,7 @@ def test_public_conflicting_materials_fail_before_geometry():
         assert backend.last_commands == ()
 
 
+@pytest.mark.verifies("VER-PRES-BODY-EXAMPLE", id="TEST-PRES-BODY-EXAMPLE")
 def test_public_presentation_documented_example():
     output, command = _runtime("presentation")
     forge = Forge()
@@ -144,6 +148,7 @@ def test_public_presentation_documented_example():
     (output / "session.json").write_text(json.dumps(backend.trace, indent=2))
 
 
+@pytest.mark.verifies("VER-PRES-BODY-LINK", id="TEST-PRES-BODY-LINK")
 def test_public_linked_component_presentation():
     output, command = _runtime("public_presentation_linked")
     forge = Forge()

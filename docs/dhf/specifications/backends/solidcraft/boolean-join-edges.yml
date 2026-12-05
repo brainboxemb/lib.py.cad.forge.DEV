@@ -1,0 +1,14 @@
+backend: solidcraft
+specifications:
+  - id: BKS-SC-JOINEDGE-PLAN
+    realizes: [SPEC-JOINEDGE-INTENT, SPEC-JOINEDGE-ROLES, SPEC-JOINEDGE-SCOPE]
+    statement: "Bind exact ordered Combine join command indices and operand cardinals. Preserve direct primitive lowering for ordinary selectors and omit join-edge requests when not demanded."
+  - id: BKS-SC-JOINEDGE-OBSERVE
+    realizes: [SPEC-JOINEDGE-INTENT, SPEC-JOINEDGE-ROLES]
+    statement: "Capture unique exact receiver faces before the first join and exact tool faces before consumption. Reject missing, ambiguous, nonexact or overlapping input identities."
+  - id: BKS-SC-JOINEDGE-SURVIVE
+    realizes: [SPEC-JOINEDGE-INTENT, SPEC-JOINEDGE-EDIT]
+    statement: "Bind each requested singleton adjacency by its exact observed source faces through later joins, using the current native index only to bind the modifier. Reject missing, split, nonexact or unrelated adjacency instead of falling back."
+  - id: BKS-SC-JOINEDGE-DEMAND
+    realizes: [SPEC-JOINEDGE-SCOPE, SPEC-JOINEDGE-COMPAT]
+    statement: "Do not issue join-provenance topology queries on ordinary join histories without the scoped selector."

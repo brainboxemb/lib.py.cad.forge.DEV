@@ -47,3 +47,15 @@ current documents, historical evidence, proposals and planning.
 
 The separate Pages presentation change is 0188. This change is about
 canonical source ownership, not a second website or a new roadmap.
+
+## S95 synchronization
+
+S95 was accepted while this relocation was staged. The candidate now uses
+current dev 1597f3dd. The 23 new formal sources (11 numbered changes, eight
+functional/backend files and four verification files) are relocated byte for
+byte, and the two changed verification files retain their S95 content.
+Working plan and blocker register retain the updated S95 text with only the
+approved path/authority corrections. Requalify all cheap layers and Pages;
+full primary at the coordinated integration. Preserve all accepted S95 API,
+CAD source and tests exactly. Coordinate the optional Configuration reader
+metadata and renderer edits in #456 after its preview is reviewed.

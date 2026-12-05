@@ -94,7 +94,7 @@ verifications:
     owner: integration.forge
     method: "Execute five documented body and feature examples and reopen for count or pitch edits."
     criteria:
-      - "Expected IR agrees; body count, closed volumes and linear/rectangular centers are exact; circular centers retain radius; named feature hole centers and volume are exact; path centers agree at both pitches."
+      - "Expected IR agrees; body count, closed volumes and linear/rectangular centers are exact; full-circle centers agree at four and six evenly spaced angular positions, with unchanged radius; named feature hole centers and volume are exact; path centers and 10 x 6 x 4 axis-aligned bounds agree at both pitches, including after the turn."
   - id: VER-SOLPAT-NATIVE-DIRECT-HOLE
     verifies: [SPEC-SOLPAT-SOURCE, BKS-SC-SOLPAT-FEATURE]
     owner: integration.forge

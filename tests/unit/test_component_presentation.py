@@ -8,6 +8,7 @@ from forge.frontend.authoring import collect_roots
 from forge.ir.model import ModelIR
 
 
+@pytest.mark.verifies("VER-PRES-CONTEXT", id="TEST-PRES-CONTEXT")
 def test_context_and_fluent_defaults_match():
     material = Material(" PETG ", density_g_cm3=1.27, color="#30343b")
     with Component("Part", material=material, appearance="#112233") as first:
@@ -21,6 +22,7 @@ def test_context_and_fluent_defaults_match():
     assert not ModelIR((first.to_ir(),)).parameters
 
 
+@pytest.mark.verifies("VER-PRES-FACTORY", id="TEST-PRES-FACTORY")
 def test_existing_factory_fields_not_intercepted():
     @component
     class Part:
@@ -43,6 +45,7 @@ def test_existing_factory_fields_not_intercepted():
 
 
 @pytest.mark.parametrize("action", ["copy", "move", "to_ir", "child", "feature"])
+@pytest.mark.verifies("VER-PRES-EXPOSURE", id="TEST-PRES-EXPOSURE")
 def test_assignment_after_exposure_rejected(action):
     with collect_roots():
         with Component("Part") as part:
@@ -64,6 +67,7 @@ def test_assignment_after_exposure_rejected(action):
         assert part.to_ir() is intent
 
 
+@pytest.mark.verifies("VER-PRES-LINK-INTENT", id="TEST-PRES-LINK-INTENT")
 def test_frozen_child_and_linked_definition_identity():
     material = Material("PETG", density_g_cm3=1.27)
     with Component("Parent") as parent:
@@ -78,6 +82,7 @@ def test_frozen_child_and_linked_definition_identity():
         part.with_material(material)
 
 
+@pytest.mark.verifies("VER-PRES-PRECEDENCE-PLAN", id="TEST-PRES-PRECEDENCE-PLAN")
 def test_plan_explicit_copy_annotations_and_default_precedence():
     petg = Material("PETG", density_g_cm3=1.27, color="#30343B")
     with Component("Part", material=petg, appearance="#202020") as part:
@@ -109,6 +114,7 @@ def test_plan_explicit_copy_annotations_and_default_precedence():
     ]
 
 
+@pytest.mark.verifies("VER-PRES-INVALID-COMPONENT", id="TEST-PRES-INVALID-COMPONENT")
 def test_invalid_component_defaults_rejected():
     with pytest.raises(ForgeError):
         Component("Part", material="PETG")
@@ -118,6 +124,7 @@ def test_invalid_component_defaults_rejected():
         Material("PETG", density_g_cm3=0)
 
 
+@pytest.mark.verifies("VER-PRES-CONFIG-SEAL", id="TEST-PRES-CONFIG-SEAL")
 def test_configuration_seals_component_defaults():
     height = Parameter("height_mm", 5)
     with collect_roots():
@@ -129,6 +136,7 @@ def test_configuration_seals_component_defaults():
             part.with_appearance("#112233")
 
 
+@pytest.mark.verifies("VER-PRES-MULTIBODY-GUARD", id="TEST-PRES-MULTIBODY-GUARD")
 def test_multi_body_pattern_defaults_fail_before_execution():
     with Component("Part", material=Material("PETG", density_g_cm3=1.27)) as part:
         Box(10, 10, 5).linear_pattern(count=2, spacing=20)

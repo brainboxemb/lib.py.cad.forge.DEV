@@ -1,0 +1,32 @@
+title: Body and component material and appearance
+api:
+  - body.with-material
+  - body.with-appearance
+  - components.material
+  - components.with-material
+  - components.with-appearance
+specifications:
+  - id: SPEC-PRES-VALUE
+    refines: [REQ-002]
+    statement: "Material is an immutable design-owned value, not a CAD parameter. Trim names, require 1 to 128 characters and finite positive density at most 1000 g/cm3; normalize opaque #RRGGBB colors. Material and appearance are independent."
+  - id: SPEC-PRES-BODY
+    refines: [REQ-002, REQ-010]
+    statement: "Annotate a final body without changing geometry. Return a new Shape; repeated assignments replace only their own category, and explicit appearance wins over material color. Reject consuming an already annotated body in unsupported geometry operations."
+  - id: SPEC-PRES-COPY
+    refines: [REQ-010]
+    statement: "An independent body copy retains explicit source material and appearance unless explicitly overridden in the same category."
+  - id: SPEC-PRES-COMPONENT
+    refines: [REQ-016]
+    statement: "A completed component may receive independent typed material and RGB defaults by direct context or fluent methods returning the same handle. Defaults apply to directly owned final bodies only; each explicit body category wins independently."
+  - id: SPEC-PRES-SEAL
+    refines: [REQ-016]
+    statement: "Seal the completed component before exposing its IR, copying, placing, referencing or configuring it. Reject subsequent default assignment rather than replacing referenced identity."
+  - id: SPEC-PRES-OWNERSHIP
+    refines: [REQ-016]
+    statement: "Nested definitions remain independent; linked occurrences share their source definition and presentation. Distinct definitions can choose different presentation."
+  - id: SPEC-PRES-FACTORY
+    refines: [REQ-016]
+    statement: "Existing decorated factory constructor arguments named material and appearance remain ordinary user arguments and are not intercepted."
+  - id: SPEC-PRES-SCOPE
+    refines: [REQ-012, REQ-016]
+    statement: "Reject component defaults on unsupported multi-result body roots instead of guessing a target identity."

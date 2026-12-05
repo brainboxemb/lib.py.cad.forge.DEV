@@ -1,0 +1,24 @@
+title: Single hole family
+api: [primitives3d.hole, primitives3d.counterbore-hole, primitives3d.countersink-hole, primitives3d.threaded-hole, primitives3d.hole-at, primitives3d.hole-on]
+specifications:
+  - id: SPEC-DRILL-SIZE
+    refines: [REQ-002]
+    statement: "Require exactly one radius/diameter input for each applicable drill or recess dimension, with positive physical size. Standard threaded drill may omit both drill inputs. Equivalent radii and diameters retain the same intent and parameter dependencies."
+  - id: SPEC-DRILL-EXTENT
+    refines: [REQ-002]
+    statement: "Default to through-all when both extent inputs are absent; through_all=True omits blind depth. A positive blind depth is equivalent to explicit through_all=False. Reject missing, contradictory or invalid extent arguments."
+  - id: SPEC-DRILL-APPLY
+    refines: [REQ-002, REQ-014]
+    statement: "The four constructors are public primitives3d operations awaiting placement, not independent bodies. Apply a placed single hole with plus to its exact material receiver, retaining its original identity and name."
+  - id: SPEC-DRILL-ENTRY
+    refines: [REQ-010]
+    statement: "Absolute entry uses owner-local XYZ on the actual receiver surface. An omitted direction is resolved inward on a unique actual planar face interior at initial native execution. Reject undefined or ambiguous entries."
+  - id: SPEC-DRILL-FACE
+    refines: [REQ-010, REQ-014]
+    statement: "Face-relative placement retains the exact receiving snapshot and local offsets; equal but distinct receivers are invalid. Explicit faces and supported cardinal references use their authored frame and follow upstream geometry."
+  - id: SPEC-DRILL-OPTIONS
+    refines: [REQ-002]
+    statement: "Support simple, cylindrical counterbore, conical countersink and native standard tapped holes. Standard threaded holes are cosmetic unless modeled. This bounded family does not independently qualify the modeled groove, runout or advanced thread options."
+  - id: SPEC-DRILL-EDIT
+    refines: [REQ-013]
+    statement: "Preserve authored symbolic drill dimensions and supported entry expressions in saved native designs; face-attached drilling follows supported upstream height changes. Independent saved CAD edits do not rerun Forge's initial entry guard."

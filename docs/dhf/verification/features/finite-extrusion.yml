@@ -1,0 +1,47 @@
+verifications:
+  - id: VER-EXTRUDE-EXTENT
+    verifies: [SPEC-EXTRUDE-EXTENT]
+    owner: unit.frontend
+    method: "Construct five scalar/directional/interval extents."
+    criteria:
+      - "ExtrudeIR preserves the rectangle and exact expected signed bounds."
+  - id: VER-EXTRUDE-SOURCE
+    verifies: [SPEC-EXTRUDE-SOURCE, SPEC-EXTRUDE-EXTENT]
+    owner: unit.frontend
+    method: "Compare two symmetric extent forms on one Boolean profile."
+    criteria:
+      - "Bounds match, intents differ and the Boolean source identity is exact."
+  - id: VER-EXTRUDE-SKETCH
+    verifies: [SPEC-EXTRUDE-SOURCE]
+    owner: unit.frontend
+    method: "Extrude an explicit named sketch."
+    criteria:
+      - "ExtrudeIR retains the exact SketchIR object."
+  - id: VER-EXTRUDE-INVALID
+    verifies: [SPEC-EXTRUDE-EXTENT]
+    owner: unit.frontend
+    method: "Construct seven invalid extent requests."
+    criteria:
+      - "Every request raises ForgeError with the expected nonzero diagnostic."
+  - id: VER-EXTRUDE-NATIVE
+    verifies: [SPEC-EXTRUDE-EXAMPLES, BKS-SC-EXTRUDE-FINITE]
+    owner: integration.forge
+    method: "Execute nine documented finite examples, inspect history and reopen the saved native file."
+    criteria:
+      - "One closed body matches independent analytic volume and exact bounds before and after reopening."
+      - "One native sketch and extrusion, exact returned body and sketch identities and two-item timeline; reopened sketch identity, name and world plane agree."
+      - "The interval case sends distances 30 and 10; native design, PNG and execution evidence are retained."
+  - id: VER-EXTRUDE-DETACHED-PLAN
+    verifies: [SPEC-EXTRUDE-DETACHED-CUT, BKS-SC-EXTRUDE-DETACHED-CUT]
+    owner: unit.backend
+    method: "Plan the detached two-profile cut with default and explicit point selection, and seven independent-tool controls."
+    criteria:
+      - "One cut binds the observed sketch and receiver, retaining symbolic height and depth and exact selected points."
+      - "Standalone, single-entity, named, shifted, copied, join and intersect cases retain existing new-body lowering."
+  - id: VER-EXTRUDE-DETACHED-NATIVE
+    verifies: [SPEC-EXTRUDE-DETACHED-CUT, BKS-SC-EXTRUDE-DETACHED-CUT]
+    owner: integration.forge
+    method: "Cut two independent rectangular cavities in one native operation, reopen and edit height and depth."
+    criteria:
+      - "One closed body, one sketch and one targeted cut; no separate cutter or combine."
+      - "Independent volume, bounds, both cavity wall and floor locations, and symbolic plane origin agree before and after each saved edit and restore."

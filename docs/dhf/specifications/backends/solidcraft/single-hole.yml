@@ -1,0 +1,17 @@
+backend: solidcraft
+specifications:
+  - id: BKS-SC-DRILL-WIRE
+    realizes: [SPEC-DRILL-APPLY, SPEC-DRILL-EXTENT, SPEC-DRILL-OPTIONS, SPEC-DRILL-ENTRY]
+    statement: "Lower a placed hole to native solid.hole on the bound target. Normalize explicit direction; omit unspecified direction and through-all depth. Preserve option-specific fields and omitted standard drill diameter."
+  - id: BKS-SC-DRILL-GUARD
+    realizes: [SPEC-DRILL-ENTRY]
+    statement: "For inferred absolute entry use observed planar candidates and actual ray intersection identity; fail on no hit or ambiguous edge/corner rather than relying on nominal bounds."
+  - id: BKS-SC-DRILL-GEOMETRY
+    realizes: [SPEC-DRILL-OPTIONS, SPEC-DRILL-FACE]
+    statement: "The five documented basic hole examples remove the independent expected volume from a closed named receiver. A supported rotated explicit face affects only its own body."
+  - id: BKS-SC-DRILL-EDIT
+    realizes: [SPEC-DRILL-EDIT, SPEC-DRILL-EXTENT, SPEC-DRILL-FACE]
+    statement: "Retain native editable diameter, absolute entry and supported attached-face geometry across the qualified parameter changes."
+  - id: BKS-SC-DRILL-PATTERN
+    realizes: [SPEC-DRILL-APPLY, SPEC-DRILL-EDIT]
+    statement: "Retain a legacy named single-hole seed and its parameter expression; the qualified linear pattern reproduces exact hole centers for both absolute and face placement. Other pattern contracts remain in solid-patterns."

@@ -11,6 +11,7 @@ from forge.shared.diagnostics import ForgeError
 from forge.shared.geometry import Edges, Faces, Plane
 
 
+@pytest.mark.verifies("VER-JOINEDGE-PLAN", id="TEST-JOINEDGE-PLAN")
 def test_join_plan_binds_ordered_command_dependencies():
     """Given: Three independently realized tools, one copied and mirrored.
     When: Plan a modifier on two named join boundaries.
@@ -51,6 +52,7 @@ def test_join_plan_binds_ordered_command_dependencies():
     assert all(not step.join_edges for step in ordinary)
 
 
+@pytest.mark.verifies("VER-JOINEDGE-DIRECT", id="TEST-JOINEDGE-DIRECT")
 def test_direct_primitive_join_does_not_change_existing_lowering():
     """Given: An ordinary primitive tool lowered directly onto its receiver.
     When: Request cross-operand provenance or an existing selector.
@@ -69,6 +71,7 @@ def test_direct_primitive_join_does_not_change_existing_lowering():
     assert not any(isinstance(step.command, CombineCommand) for step in plan)
 
 
+@pytest.mark.verifies("VER-JOINEDGE-OBSERVE", id="TEST-JOINEDGE-OBSERVE")
 def test_observation_retains_original_face_through_later_join():
     """Given: Two join tools, a same-normal distractor and a mirror suffix.
     When: Observe each relevant operand before consumption and later topology.
@@ -101,6 +104,7 @@ def test_observation_retains_original_face_through_later_join():
 
 
 @pytest.mark.parametrize("failure", ["missing", "ambiguous", "nonexact", "overlap"])
+@pytest.mark.verifies("VER-JOINEDGE-BAD-INPUT", id="TEST-JOINEDGE-BAD-INPUT")
 def test_observation_rejects_invalid_original_operand(failure):
     """Given: Missing, ambiguous, nonexact or shared source face identities.
     When: Capture the independent named operand cardinals.
@@ -125,6 +129,7 @@ def test_observation_rejects_invalid_original_operand(failure):
 
 
 @pytest.mark.parametrize("failure", ["missing", "split", "nonexact", "unrelated"])
+@pytest.mark.verifies("VER-JOINEDGE-BAD-RESULT", id="TEST-JOINEDGE-BAD-RESULT")
 def test_observed_join_pair_must_survive_exactly_once(failure):
     """Given: An established exact cross-operand face pair.
     When: Later topology deletes, splits or replaces the requested boundary.

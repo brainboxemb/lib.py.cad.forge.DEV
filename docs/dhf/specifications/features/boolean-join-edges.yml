@@ -1,0 +1,16 @@
+title: Named Boolean join-edge provenance
+api: [geometry.edges]
+specifications:
+  - id: SPEC-JOINEDGE-INTENT
+    refines: [REQ-002, REQ-012]
+    statement: "With keyword-only faces, Edges.between retains distinct exact receiver and tool names and two ordered cardinal directions in owning component coordinates after operand placement and before consumption. Compose selectors without changing the original receiver identity."
+  - id: SPEC-JOINEDGE-COMPAT
+    statement: "Without faces, preserve the existing two-name and two-Faces semantics and serialization. A scoped pair may use the same direction for distinct operands."
+  - id: SPEC-JOINEDGE-ROLES
+    refines: [REQ-014]
+    statement: "Resolve names on the authored ordered join spine, not globally or by inherited intermediate receiver names. A copied tool uses its own visible name. Reject missing, repeated and unrelated roles."
+  - id: SPEC-JOINEDGE-SCOPE
+    statement: "Support only an uninterrupted ordered join spine with independently realized operands; do not force materialization of directly lowered primitive or face-extrusion tools. Cuts, intersections and intervening topology operations are outside the scope."
+  - id: SPEC-JOINEDGE-EDIT
+    refines: [REQ-013]
+    statement: "Supported named join-root modifiers survive later joins and saved parameter edits with the selected exact material edges retained."

@@ -1,0 +1,8 @@
+backend: solidcraft
+specifications:
+  - id: BKS-SC-EXTRUDE-FINITE
+    realizes: [SPEC-EXTRUDE-EXTENT, SPEC-EXTRUDE-SOURCE, SPEC-EXTRUDE-EXAMPLES]
+    statement: "Realize the qualified finite example matrix through one native sketch and one extrusion feature, preserving the sketch identity and literal two-sided interval distances. Retain the expected geometry and sketch plane through save/reopen."
+  - id: BKS-SC-EXTRUDE-DETACHED-CUT
+    realizes: [SPEC-EXTRUDE-DETACHED-CUT]
+    statement: "Bind one native extrusion cut to the observed target, without realizing separate cutter solids. Retain the single-receiver guard and existing independent tool histories; saved changes to plane offset and depth retain both cavities."

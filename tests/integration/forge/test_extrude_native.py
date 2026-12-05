@@ -2,7 +2,6 @@
 
 import json
 import math
-import os
 from dataclasses import asdict
 from pathlib import Path
 
@@ -10,9 +9,8 @@ import pytest
 
 from forge.backend.solidcraft import SolidCraftBackend
 from forge.forge import Forge
-from forge_dev_tools.native_batch import native_command
 
-STEP = Path(__file__).resolve().parents[2]
+STEP = Path(__file__).resolve().parents[3]
 
 
 @pytest.mark.parametrize(
@@ -29,12 +27,13 @@ STEP = Path(__file__).resolve().parents[2]
         ("extrude_intersection", 4000 * math.pi, (-10, -10, 0), (10, 10, 40)),
     ],
 )
-def test_native_extrusion(case, volume, minimum, maximum):
-    """Check independent analytic geometry, native history and saved design."""
-    evidence = Path(os.environ["FORGE_EVIDENCE"])
-    output = evidence / "examples" / case
-    output.mkdir(parents=True, exist_ok=True)
-    command = native_command(output)
+@pytest.mark.verifies("VER-EXTRUDE-NATIVE", id="TEST-EXTRUDE-NATIVE")
+def test_native_extrusion(case, volume, minimum, maximum, native_case, native_query):
+    """Given: Nine documented finite extrusion examples and analytic geometry.
+    When: Execute each public model, save, reopen and inspect its native history.
+    Then: One closed body retains expected volume, bounds, sketch and feature.
+    """
+    output, command = native_case(case)
     forge = Forge()
     ir = forge.load_file_model(STEP / "examples" / case / "model.py")
     _write(output / "ir.json", ir.to_dict())
@@ -49,8 +48,8 @@ def test_native_extrusion(case, volume, minimum, maximum):
             assert not result.simulated
             assert len(result.created_sketches) == len(result.created_features) == 1
             sketch_id = result.created_sketches[0]
-            sketch = _query(backend, "sketch.inspect", {"sketch": sketch_id})
-            history = _query(backend, "document.inspect", {"timeline": "summary"})
+            sketch = native_query(backend, "sketch.inspect", {"sketch": sketch_id})
+            history = native_query(backend, "document.inspect", {"timeline": "summary"})
             bodies = forge.measure()
             forge.save(design)
             forge.screenshot(output / "preview.png", width=720, height=540)
@@ -58,10 +57,12 @@ def test_native_extrusion(case, volume, minimum, maximum):
         fresh = Forge()
         fresh.configure_backend(reopened)
         with fresh:
-            _query(reopened, "doc.open", {"path": str(design.resolve())})
+            native_query(reopened, "doc.open", {"path": str(design.resolve())})
             after = fresh.measure()
-            after_sketch = _query(reopened, "sketch.inspect", {"sketch": sketch_id})
-            after_history = _query(
+            after_sketch = native_query(
+                reopened, "sketch.inspect", {"sketch": sketch_id}
+            )
+            after_history = native_query(
                 reopened, "document.inspect", {"timeline": "summary"}
             )
         _write(output / "reopen-session.json", reopened.trace)
@@ -131,14 +132,6 @@ def _matches(bodies, volume, minimum, maximum):
         and bodies[0].volume_mm3 == pytest.approx(volume, abs=1e-5)
         and bodies[0].minimum == pytest.approx(minimum, abs=1e-6)
         and bodies[0].maximum == pytest.approx(maximum, abs=1e-6)
-    )
-
-
-def _query(backend, command, params):
-    return backend._payload(
-        backend._require_session().call(
-            "execute", {"command": command, "params": params}
-        )
     )
 
 

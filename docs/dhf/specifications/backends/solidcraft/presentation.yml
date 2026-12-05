@@ -1,0 +1,17 @@
+backend: solidcraft
+specifications:
+  - id: BKS-SC-PRES-ORDER
+    realizes: [SPEC-PRES-BODY, SPEC-PRES-COPY]
+    statement: "Assign physical material to the observed final body before the explicit display color. Keep geometry and independent mass unchanged by color."
+  - id: BKS-SC-PRES-ROOTS
+    realizes: [SPEC-PRES-COMPONENT, SPEC-PRES-OWNERSHIP, SPEC-PRES-SCOPE]
+    statement: "Resolve effective presentation independently for each direct final root. Do not repaint nested definitions or guess multi-result identities; linked occurrences share the definition."
+  - id: BKS-SC-PRES-MATERIAL
+    realizes: [SPEC-PRES-VALUE, SPEC-PRES-BODY, SPEC-PRES-COMPONENT]
+    statement: "Reuse a matching design-owned native material case-insensitively and create it only when needed. Conflicting authored or existing document definitions, including built-ins, fail before native geometry edits."
+  - id: BKS-SC-PRES-PERSIST
+    realizes: [SPEC-PRES-BODY, SPEC-PRES-COPY, SPEC-PRES-OWNERSHIP]
+    statement: "Saved native documents retain effective material and appearance through reopen and supported parameter edits; mass follows measured geometry and fixed physical density."
+  - id: BKS-SC-PRES-OBSERVATION
+    realizes: [SPEC-PRES-BODY, SPEC-PRES-COMPONENT]
+    statement: "Validate native assignment identity and returned color; reject invalid observations instead of claiming successful presentation."

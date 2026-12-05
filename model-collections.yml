@@ -1,5 +1,7 @@
 schema: 1
 collections:
+  detached-multi-profile-cut:
+    - test_detached_multi_profile_cut_native.py
   configurations:
     - test_configuration_native.py
     - test_native_configuration.py
@@ -40,6 +42,7 @@ collections:
     - test_independent_bodies.py
     - test_session_notifications_native.py
   primitives:
+    - test_mirror_occurrence_native.py
     - test_solidcraft.py
     - test_faces_native.py
     - test_body_copy_native.py
@@ -60,6 +63,7 @@ collections:
     - test_rounded_contour_native.py
     - test_radius_constraints_probe.py
   patterns:
+    - test_profile_identity_native.py
     - test_imported_constants_native.py
     - test_composed_cut_pattern_native.py
     - test_direct_hole_pattern_native.py
@@ -153,6 +157,9 @@ collections:
     - test_historical_cap_native.py
     - test_cardinal_datum_through_all_native.py
 dependencies:
+  tests/integration/forge/test_detached_multi_profile_cut_native.py: [detached-multi-profile-cut, sketch]
+  tests/integration/forge/test_mirror_occurrence_native.py: [primitives]
+  tests/integration/forge/test_profile_identity_native.py: [patterns]
   tests/integration/forge/test_boolean_join_edges_native.py: [edge-lineage, edges]
   tests/integration/forge/test_component_presentation_native.py: [presentation]
   tests/integration/backend/solidcraft/test_construction_plane_native.py: [signed-extrusion]
@@ -194,7 +201,7 @@ dependencies:
   tests/native_legacy/test_modeled_thread_native.py: [threads-heavy]
   tests/native_legacy/test_basic_2d_native.py: [basic-2d]
   src/forge/backend/solidcraft/commands/hole.py: [holes, threads-heavy]
-  tests/native_legacy/test_hole_native.py: [holes]
+  tests/integration/forge/test_hole_native.py: [holes]
   tests/native_legacy/test_consumer_plate_native.py: [holes, edges, patterns]
   src/forge/backend/solidcraft/pattern_alignment.py: [patterns]
   src/forge/backend/solidcraft/translators/sketch_pattern.py: [patterns]

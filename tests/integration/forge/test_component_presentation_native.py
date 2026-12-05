@@ -6,9 +6,11 @@ from dataclasses import asdict
 
 import pytest
 
-from forge import ForgeError
+from forge import Box, ForgeError
+from forge.ir.model import ModelIR
 
 
+@pytest.mark.verifies("VER-PRES-COMPONENT-NATIVE", id="TEST-PRES-COMPONENT-NATIVE")
 def test_component_presentation(
     native_case, forge_session, native_session, native_query, snapshot_examples
 ):
@@ -71,6 +73,7 @@ def test_component_presentation(
         backend.save(output / "edited.sc")
 
 
+@pytest.mark.verifies("VER-PRES-COMPONENT-CONFLICT", id="TEST-PRES-COMPONENT-CONFLICT")
 def test_component_material_conflict_before_native_edits(native_case, forge_session):
     """Given: Two components with conflicting case-insensitive material names.
     When: Execute the model through the public Forge engine.
@@ -92,6 +95,7 @@ with Component("B", material=Material("petg", density_g_cm3=2)):
         assert backend.last_commands == ()
 
 
+@pytest.mark.verifies("VER-PRES-COMPONENT-COPY", id="TEST-PRES-COMPONENT-COPY")
 def test_component_copy_default_override(native_case, forge_session, native_query):
     """Given: A body with explicit material/color and its independent copy.
     When: Apply component defaults and a different physical material to the copy.
@@ -132,6 +136,46 @@ with Component("Part", material=petg, appearance="#202020"):
             look = native_query(backend, "appearance.list", {"body": name})
             assert look["body"]["appearance"]["color"].upper() == "#112233"
         assert len(backend.measure()) == 2
+
+
+@pytest.mark.verifies("VER-PRES-EXISTING-CONFLICT", id="TEST-PRES-EXISTING-CONFLICT")
+def test_existing_document_material_conflict(native_case, forge_session, native_query):
+    """Given: A native user material and a native built-in material.
+    When: Author incompatible or reserved-name definitions in the same document.
+    Then: Reject before geometry and preserve the original definitions.
+    """
+    for name, authored_name, density, user in (
+        ("Existing prototype", "EXISTING PROTOTYPE", 2.0, True),
+        ("Steel", "steel", 7.85, False),
+    ):
+        kind = "user" if user else "builtin"
+        output, command = native_case(f"existing_material_conflict_{kind}")
+        with forge_session(output, command) as (forge, backend):
+            if user:
+                native_query(
+                    backend,
+                    "material.create",
+                    {
+                        "name": "Existing prototype",
+                        "density_g_cm3": 1.27,
+                        "color": "#30343B",
+                    },
+                )
+            original = native_query(backend, "material.inspect", {"material": name})
+            assert original.get("user", False) is user
+            body = Box(10, 10, 5).with_material(authored_name, density_g_cm3=density)
+            with pytest.raises(ForgeError) as caught:
+                forge.execute(ModelIR((body.to_ir(),)))
+            assert caught.value.code == "MATERIAL_CONFLICT"
+            assert backend.measure() == ()
+            assert [item.to_dict()["command"] for item in backend.last_commands] == [
+                "material.list",
+                "material.inspect",
+            ]
+            assert (
+                native_query(backend, "material.inspect", {"material": name})
+                == original
+            )
 
 
 def _verify(backend, query, height):

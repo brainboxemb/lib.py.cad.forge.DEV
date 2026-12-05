@@ -1,0 +1,14 @@
+title: Finite extrusion of planar sources
+api: [features.extrude, features.extrude-sketch]
+specifications:
+  - id: SPEC-EXTRUDE-EXTENT
+    refines: [REQ-002, REQ-010]
+    statement: "A finite scalar follows the authored sketch normal; a negative scalar reverses it. Explicit direction uses a positive magnitude, BOTH splits the total thickness, and literal ordered interval bounds span zero. Invalid or ambiguous extents fail."
+  - id: SPEC-EXTRUDE-SOURCE
+    refines: [REQ-002, REQ-014]
+    statement: "Preserve the exact authored profile or explicit sketch as the neutral source, including the independent Boolean planar intent; do not replace it with a measured solid."
+  - id: SPEC-EXTRUDE-EXAMPLES
+    statement: "The documented finite rectangle, nested circular tube and supported rectangle/circle Boolean examples realize one closed solid with the expected signed bounds and volume; explicit XZ sketch preserves its plane. General planar regions, attached datums, through-all cuts and grid region selection are not inferred from these examples."
+  - id: SPEC-EXTRUDE-DETACHED-CUT
+    refines: [REQ-002, REQ-014]
+    statement: "A finite detached explicit standard-plane sketch with multiple closed regions may be subtracted as one unnamed, unshifted, non-copied tool without sketch patterns. Preserve native profile selection, symbolic extent and exact receiver; standalone multiple bodies and split receiver results are not implied."
