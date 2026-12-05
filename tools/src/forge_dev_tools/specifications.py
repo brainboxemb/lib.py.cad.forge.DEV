@@ -134,7 +134,11 @@ def _guide(document: dict[str, Any], api_ids: list[str]) -> dict[str, str]:
     if not isinstance(guide, dict):
         raise ValueError("Invalid family guide")
     allowed = {
-        "overview", "example_api", "example_title", "example_intro", "example_result"
+        "overview",
+        "example_api",
+        "example_title",
+        "example_intro",
+        "example_result",
     }
     if set(guide) - allowed:
         raise ValueError("Unknown family guide field")

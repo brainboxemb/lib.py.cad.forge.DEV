@@ -1002,7 +1002,9 @@ def _family_reading_view(
         lines.extend([_cell(data["verification_warning"]), ""])
     if observed is not None:
         if observed["exploratory"] or not observed["source_clean"]:
-            lines.extend(["**Diagnostic evidence only** (focused or dirty source).", ""])
+            lines.extend(
+                ["**Diagnostic evidence only** (focused or dirty source).", ""]
+            )
         if runtime := observed.get("runtime"):
             lines.extend([f"Native runtime: {_cell(runtime['cli_version'])}.", ""])
     matrix_path = "../" * len(family["key"].split("/")) + "verification-matrix/"
@@ -1101,7 +1103,9 @@ def _box_configuration_diagram(example: dict[str, Any]) -> str | None:
         args.extend(
             [
                 json.dumps(name),
-                json.dumps(f"{value:g} × {width:g} × {height:g} mm", ensure_ascii=False),
+                json.dumps(
+                    f"{value:g} × {width:g} × {height:g} mm", ensure_ascii=False
+                ),
                 f"{value * scale:.3f}",
             ]
         )
@@ -1352,7 +1356,7 @@ def _modeling_presentation(data: dict[str, Any]) -> dict[str, Any]:
 def _page(path: Path, title: str, body: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        f"---\ntitle: {json.dumps(title, ensure_ascii=False)}\n---\n\n{body}\n", encoding="utf-8"
+        f"---\ntitle: {json.dumps(title)}\n---\n\n{body}\n", encoding="utf-8"
     )
 
 

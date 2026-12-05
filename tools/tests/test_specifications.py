@@ -60,9 +60,9 @@ def test_configuration_reader_starts_with_exact_example(tmp_path: Path) -> None:
         (docs / "specifications.json").read_text(encoding="utf-8")
     )
     _modeling_pages(tmp_path, data)
-    page = (
-        tmp_path / "specifications/features/configuration/index.md"
-    ).read_text(encoding="utf-8")
+    page = (tmp_path / "specifications/features/configuration/index.md").read_text(
+        encoding="utf-8"
+    )
     assert page.index("Create two sizes of the same plate") < page.index(
         "## Expected behavior"
     )
