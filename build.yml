@@ -1,7 +1,5 @@
 schema: 1
-branch: step/0094-boolean-edge-provenance
+branch: issue/374-dhf-documentation-structure
 steps: [step0094]
-layers: [static, unit, integration, docs, backend]
+layers: [static, unit, docs]
 run_strategy: fail-fast
-model_collections: [edge-lineage]
-risk_reason: "S94 exact operand-scoped join lineage; cheap gates before focused native qualification, full primary before acceptance."

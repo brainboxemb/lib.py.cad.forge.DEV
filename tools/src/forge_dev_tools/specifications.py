@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from forge_dev_tools.layout import step_name
+from forge_dev_tools.layout import documentation_root, step_name
 
 
 def generate_specifications(step: Path, output: Path, api_ids: set[str]) -> None:
@@ -22,20 +22,23 @@ def generate_specifications(step: Path, output: Path, api_ids: set[str]) -> None
 
 def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
     """Read optional pilot contracts, rejecting invalid identities and links."""
-    root = step / "docs/specifications"
+    docs = documentation_root(step)
+    root = docs / "specifications"
     functional = sorted(
         path
         for path in root.rglob("*.yml")
         if not path.is_relative_to(root / "backends")
     )
     backend = sorted((root / "backends").rglob("*.yml"))
-    verification = sorted((step / "docs/verification").rglob("*.yml"))
+    verification = sorted((docs / "verification").rglob("*.yml"))
     if not (functional or backend or verification):
         return None
     if not functional:
         raise ValueError("Specification sources require a functional family")
 
-    requirements_path = step / "docs/requirements.md"
+    requirements_path = docs / (
+        "requirements/README.md" if docs.name == "dhf" else "requirements.md"
+    )
     requirements = (
         set(
             re.findall(

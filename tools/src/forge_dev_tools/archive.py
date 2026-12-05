@@ -7,9 +7,11 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from forge_dev_tools.layout import documentation_root
+
 ARCHIVE = "refs/heads/archive/steps"
 TAG_PREFIX = "refs/tags/snapshot/"
-INDEX = "docs/history/snapshots.json"
+INDEX = "history/snapshots.json"
 STEP = re.compile(r"step[0-9]{4}")
 SHA = re.compile(r"[0-9a-f]{40}")
 # Maintainer-approved non-accepted milestone: #403 / Change 0141.
@@ -18,7 +20,7 @@ PARKED_STEPS = frozenset({"step0091"})
 
 def verify_legacy(repo: Path) -> dict[str, dict[str, str]]:
     """Prove the complete ordered migration against the original Git trees."""
-    data = json.loads((repo / INDEX).read_text(encoding="utf-8"))
+    data = json.loads((documentation_root(repo) / INDEX).read_text(encoding="utf-8"))
     baseline = data["legacy_source"]
     steps = data["steps"]
     if data["schema"] != 1 or data["archive"] != "archive/steps":

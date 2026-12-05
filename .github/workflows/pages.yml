@@ -11,6 +11,9 @@ on:
       - ".github/actions/render-pages/**"
       - "docs/specifications/**"
       - "docs/verification/**"
+      - "docs/dhf/specifications/**"
+      - "docs/dhf/verification/**"
+      - "docs/dhf/requirements/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
   push:

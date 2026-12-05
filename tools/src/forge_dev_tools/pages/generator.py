@@ -632,9 +632,14 @@ class SiteGenerator:
         return False
 
     def _archive_index(self, head: str, files: set[str]) -> dict[str, dict[str, str]]:
-        path = "docs/history/snapshots.json"
-        if path not in files:
+        paths = files.intersection(
+            {"docs/history/snapshots.json", "docs/dhf/history/snapshots.json"}
+        )
+        if len(paths) > 1:
+            raise ValueError("Mixed DHF and legacy archive indices")
+        if not paths:
             return {}
+        (path,) = paths
         data = json.loads(self._source.read(head, path))
         if data.get("schema") != 1 or data.get("archive") != "archive/steps":
             raise ValueError("Invalid historical snapshot index")

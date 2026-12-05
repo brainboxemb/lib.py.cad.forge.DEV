@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from forge_dev_tools.checks import Check, CheckResult, CheckRunner
-from forge_dev_tools.layout import step_name, step_path
+from forge_dev_tools.layout import documentation_root, step_name, step_path
 from forge_dev_tools.model_collections import plan_models
 from forge_dev_tools.modeling_api import load_contract, specification_api_ids
 from forge_dev_tools.qualification_scope import load_scope
@@ -133,7 +133,8 @@ def run_step(
         shutil.rmtree(output)
     (output / "tests").mkdir(parents=True)
     verification = None
-    if (step / "docs/specifications").is_dir():
+    docs = documentation_root(step)
+    if (docs / "specifications").is_dir() or (docs / "verification").is_dir():
         api_ids = specification_api_ids(step, load_contract(step))
         verification = load_specifications(step, api_ids)
     logical_tests = (
