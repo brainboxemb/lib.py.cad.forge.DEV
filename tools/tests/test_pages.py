@@ -509,6 +509,7 @@ def test_accepted_root_history_and_current_plan(tmp_path: Path) -> None:
         assert "current development plan" in page
         assert "old plan" not in page
 
+
 def test_dhf_project_guides_link_controlled_sources_without_publishing_notes(
     tmp_path: Path,
 ) -> None:
@@ -549,12 +550,11 @@ def test_dhf_project_guides_link_controlled_sources_without_publishing_notes(
         architecture = (lane / "guide/architecture/index.md").read_text()
         assert "Current architecture." in architecture
         assert f"/blob/{head}/docs/dhf/requirements/README.md" in architecture
-        assert "Current requirements." in (
-            lane / "guide/requirements/index.md"
-        ).read_text()
-        assert "Controlled risk." in (
-            lane / "guide/design-impact/index.md"
-        ).read_text()
+        assert (
+            "Current requirements."
+            in (lane / "guide/requirements/index.md").read_text()
+        )
+        assert "Controlled risk." in (lane / "guide/design-impact/index.md").read_text()
         assert "Unapproved research." not in "\n".join(
             item.read_text() for item in lane.glob("guide/*/index.md")
         )

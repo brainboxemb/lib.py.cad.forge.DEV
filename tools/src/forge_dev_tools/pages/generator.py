@@ -702,6 +702,7 @@ class SiteGenerator:
         self, text: str, revision: str, path: str, files: set[str]
     ) -> str:
         """Resolve existing repository-relative links at the exact source revision."""
+
         def link(match: re.Match[str]) -> str:
             target, anchor = match.group(1), match.group(2) or ""
             if ":" in target or target.startswith("/"):
