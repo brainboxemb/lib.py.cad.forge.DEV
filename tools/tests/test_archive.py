@@ -10,12 +10,14 @@ from forge_dev_tools import archive
 from forge_dev_tools.archive import archive_accepted, maintenance_entries, verify_legacy
 
 
+@pytest.mark.parametrize("dhf", [False, True], ids=["legacy", "dhf"])
 @pytest.mark.parametrize("targeted_checkout", [False, True])
 @pytest.mark.parametrize("parked", [False, True])
 def test_archive_exact_source_and_evidence(
     tmp_path: Path,
     targeted_checkout: bool,
     parked: bool,
+    dhf: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     step_name = "step0003" if parked else "step0002"
@@ -52,7 +54,8 @@ def test_archive_exact_source_and_evidence(
     git("branch", "archive/steps", parent)
     git("rm", "-r", "step0000", "step0001")
     (repo / "step.txt").write_text(f"{step_name}\n")
-    index = repo / "docs/history/snapshots.json"
+    docs = repo / ("docs/dhf" if dhf else "docs")
+    index = docs / "history/snapshots.json"
     index.parent.mkdir(parents=True)
     index.write_text(
         json.dumps(
