@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from forge_dev_tools.layout import step_name
+from forge_dev_tools.layout import documentation_root, step_name
 
 
 def generate_specifications(step: Path, output: Path, api_ids: set[str]) -> None:
@@ -22,20 +22,23 @@ def generate_specifications(step: Path, output: Path, api_ids: set[str]) -> None
 
 def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
     """Read optional pilot contracts, rejecting invalid identities and links."""
-    root = step / "docs/specifications"
+    docs = documentation_root(step)
+    root = docs / "specifications"
     functional = sorted(
         path
         for path in root.rglob("*.yml")
         if not path.is_relative_to(root / "backends")
     )
     backend = sorted((root / "backends").rglob("*.yml"))
-    verification = sorted((step / "docs/verification").rglob("*.yml"))
+    verification = sorted((docs / "verification").rglob("*.yml"))
     if not (functional or backend or verification):
         return None
     if not functional:
         raise ValueError("Specification sources require a functional family")
 
-    requirements_path = step / "docs/requirements.md"
+    requirements_path = docs / (
+        "requirements/README.md" if docs.name == "dhf" else "requirements.md"
+    )
     requirements = (
         set(
             re.findall(
@@ -73,6 +76,7 @@ def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
             _statement(clause, "statement")
             _links(clause, "refines", requirements, required=False)
             spec_ids.add(clause["id"])
+        guide = _guide(document, refs)
         families.append(
             {
                 "key": key,
@@ -80,6 +84,7 @@ def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
                 "source": path.relative_to(step).as_posix(),
                 "api": refs,
                 "specifications": clauses,
+                **({"guide": guide} if guide else {}),
             }
         )
     for path in backend:
@@ -126,6 +131,27 @@ def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
     }
 
 
+def _guide(document: dict[str, Any], api_ids: list[str]) -> dict[str, str]:
+    """Optional reader-facing context, not a separate behavioral contract."""
+    guide = document.get("guide", {})
+    if not isinstance(guide, dict):
+        raise ValueError("Invalid family guide")
+    allowed = {
+        "overview",
+        "example_api",
+        "example_title",
+        "example_intro",
+        "example_result",
+    }
+    if set(guide) - allowed:
+        raise ValueError("Unknown family guide field")
+    for key in guide:
+        _statement(guide, key)
+    if "example_api" in guide and guide["example_api"] not in api_ids:
+        raise ValueError("Guide example API is not linked to its family")
+    return guide
+
+
 def _document(path: Path) -> dict[str, Any]:
     value = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
@@ -149,6 +175,8 @@ def _records(
             raise ValueError(f"Invalid {prefix} ID: {identifier}")
         if identifier in identifiers:
             raise ValueError(f"Duplicate ID: {identifier}")
+        if "title" in record:
+            _statement(record, "title")
         identifiers.add(identifier)
     return records
 

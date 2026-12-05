@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from forge_dev_tools.layout import step_name
+from forge_dev_tools.layout import documentation_root, step_name
 from forge_dev_tools.verification_links import marker_links
 
 
@@ -17,7 +17,7 @@ def pytest_collection_finish(session: pytest.Session) -> None:
     if not xmlpath or not source or session.config.option.collectonly:
         return
     step = Path(os.environ["FORGE_STEP"]).resolve()
-    if not (step / "docs/specifications").is_dir():
+    if not (documentation_root(step) / "specifications").is_dir():
         return
     nodes = []
     for item in session.items:

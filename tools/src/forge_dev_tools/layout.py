@@ -4,6 +4,18 @@ import re
 from pathlib import Path
 
 
+def documentation_root(step: Path) -> Path:
+    """Resolve controlled sources, preserving the original historical layout."""
+    docs = step / "docs"
+    dhf = docs / "dhf"
+    if dhf.is_dir():
+        legacy = ("requirements.md", "specifications", "verification", "history")
+        if any((docs / path).exists() for path in legacy):
+            raise ValueError("Mixed DHF and legacy documentation sources")
+        return dhf
+    return docs
+
+
 def step_name(step: Path) -> str:
     """Return the milestone ID independently of its checkout directory."""
     marker = step / "step.txt"

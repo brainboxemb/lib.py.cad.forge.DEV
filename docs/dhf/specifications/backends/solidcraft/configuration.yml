@@ -1,0 +1,25 @@
+backend: solidcraft
+specifications:
+  - id: BKS-SC-CONFIG-BINDING
+    title: Bind exact parameters and features
+    realizes: [SPEC-CONFIG-FINAL-OWNER, SPEC-CONFIG-DEFINITION, SPEC-CONFIG-ROWS, SPEC-CONFIG-DRIVE]
+    statement: >
+      Bind authored feature identity to observed native history before table
+      creation. Validate column targets, row values, rule payloads and active
+      state against native observations. Report BACKEND_CONFIGURATION_FAILED
+      on an invalid observation, without claiming transaction rollback.
+  - id: BKS-SC-CONFIG-TABLE
+    title: Create and activate native configuration tables
+    realizes: [SPEC-CONFIG-ROWS, SPEC-CONFIG-DRIVE]
+    statement: >
+      Build a native table with parameter and suppression columns, initially
+      disabled independent drive rules, and the declared active row.
+      Saved documents retain rows and rule state and permit later activation
+      without re-executing the authoring script.
+  - id: BKS-SC-CONFIG-SUPPRESSION
+    title: Preserve native feature suppression
+    realizes: [SPEC-CONFIG-SUPPRESSION, SPEC-CONFIG-DEFINITION]
+    statement: >
+      Preserve the native timeline cut and observed feature identity.
+      Apply suppression to the exact definition history and allow restoring
+      or suppressing that feature in the saved document.

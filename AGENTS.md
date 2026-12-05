@@ -1,6 +1,6 @@
 # Agent guidance
 
-Read this file and README.md, docs/plan.md, docs/handoff.md, docs/requirements.md, docs/architecture.md and docs/design-impact.md on the active development track before implementation. The default authoritative working track is dev; use exp or another named track only when explicitly selected. Inspect live issues and PRs. If an explicitly selected new track is not initialized, read its approved baseline proposal.
+Read this file and README.md, docs/notes/plan.md, docs/notes/handoff.md, docs/dhf/requirements/README.md, docs/dhf/architecture/README.md and docs/dhf/risks/design-impact.md on the active development track before implementation. The default authoritative working track is dev; use exp or another named track only when explicitly selected. Inspect live issues and PRs. If an explicitly selected new track is not initialized, read its approved baseline proposal.
 
 Follow [meta.cad.solidcraft](https://github.com/brainboxemb/meta.cad.solidcraft/tree/main):
 [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md),
@@ -15,7 +15,7 @@ Engineering text is English; user interaction follows the user's language.
 - Maintain root `design-log.md` for the active milestone, separating accepted decisions, temporary limitations and deferred questions. Link unresolved items to issues and review triggers in the active-track plan; carry them forward explicitly until resolved or superseded. Historical logs are retrospective documentation, not permission to change frozen implementation.
 - Each new step's design log must compare public contracts against a pinned production Forge revision: preserved behavior, extensions, deferred compatibility gaps and breaking changes. Do not silently equate deferred features with compatibility or change production Forge.
 - Prove contracts at the cheapest reliable layer. Use executable user examples and retain useful evidence. Batch compatible expensive runtime tests.
-- Follow [test architecture and review guidance](docs/test-architecture.md) for new tests. A backend integration test consumes neutral IR/native commands, not frontend constructors or the Forge engine. Describe the test contract in code before adding expensive native coverage.
+- Follow [test architecture and review guidance](docs/dhf/architecture/testing.md) for new tests. A backend integration test consumes neutral IR/native commands, not frontend constructors or the Forge engine. Describe the test contract in code before adding expensive native coverage.
 - Work on issue branches and PRs into dev; promote dev to main after review. Current governance, plans, handoff and accepted development state belong on dev (or the explicitly selected working track). Main is the stable release lane and points agents to the active track; do not maintain a second live plan on main. Never invent merge automation before policy exists.
 - Reuse shared CI/template ownership; do not modify production Forge or external repositories without a separate approved change.
 
@@ -112,7 +112,7 @@ to bypass the policy.
 
 The S94/S95 development ancestry was repaired without changing source trees,
 qualified evidence or immutable snapshots. See
-[history repair record](docs/design/development-history-repair-20261205.md).
+[history repair record](docs/dhf/history/development-history-repair-20261205.md).
 Do not merge the pre-repair backup branches into dev. Rebase any old work onto
 the repaired dev ancestry, preserving its changes and original backup.
 
@@ -129,7 +129,7 @@ is normal step completion reporting, not a separate milestone or CI gate.
 
 ## Parallel development workstreams
 
-Maintainer-approved 2026-12-04; see [test infrastructure program](docs/design/test-infrastructure-program.md) and #374. The modeling and test-infrastructure chats are separate continuing workstreams on the same authoritative dev branch. A continuation request resumes the assigned workstream; do not switch tracks or assume responsibility for the other chat's PRs.
+Maintainer-approved 2026-12-04; see [test infrastructure program](docs/notes/planning/test-infrastructure-program.md) and #374. The modeling and test-infrastructure chats are separate continuing workstreams on the same authoritative dev branch. A continuation request resumes the assigned workstream; do not switch tracks or assume responsibility for the other chat's PRs.
 
 - Modeling owns production source, API, new feature tests, step numbers, and accepted snapshot publication. The test track owns shared fixtures, test tooling, traceability and explicitly scoped migration of existing tests. Neither track waits for the entire backlog of the other.
 - Use short-lived issue PRs, inspect live PRs before editing shared files, coordinate overlapping test families, and refresh against current dev before acceptance. Test-only software merges must not race a modeling step's permanent qualification/archive; agree a compatible integration boundary. Never advance step.txt or overwrite an accepted snapshot from the test track. If the current step is already archived, stage the qualified test changes for the next modeling snapshot rather than publishing a different tree under the same step.

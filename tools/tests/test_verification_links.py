@@ -123,6 +123,59 @@ def test_real_pytest_sidecar_matches_pass_fail_skip_and_parameter_ids(
     assert "TEST-BOX" not in "\n".join(_verification_cases("VER-OTHER", report))
 
 
+@pytest.mark.parametrize("layer", ["unit", "backend"])
+def test_real_pytest_collection_uses_dhf_authority(tmp_path: Path, layer: str) -> None:
+    """Retain exact marked evidence after relocating the formal sources."""
+    _source(tmp_path, "import pytest\n" + MARK + "\ndef test_case(): pass\n")
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\nmarkers = ["verifies: verification"]\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "docs/dhf/specifications").mkdir(parents=True)
+    (tmp_path / "step.txt").write_text("step0095\n", encoding="utf-8")
+    output = tmp_path / "out"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-p",
+            "forge_dev_tools.verification_collection",
+            "tests",
+            "-q",
+            f"--junitxml={output / f'tests/{layer}.xml'}",
+        ],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "FORGE_STEP": str(tmp_path),
+            "FORGE_VERIFICATION_SOURCE": SHA,
+            "FORGE_NATIVE_SCOPE": "primary",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    nodeid = "tests/test_case.py::test_case"
+    if layer == "backend":
+        (output / "tests/model-selection.json").write_text(
+            json.dumps(
+                {"native_scope": "primary", "selected": [nodeid], "omitted": []}
+            ),
+            encoding="utf-8",
+        )
+    tests = declarations(tmp_path, {VER})
+    cases = _report(tmp_path, output, tests)["tests"][0]["cases"]
+    assert len(cases) == 1
+    assert cases[0]["nodeid"] == nodeid
+    assert cases[0]["report"] == f"tests/{layer}.xml"
+    assert cases[0]["native"] is (layer == "backend")
+    assert cases[0]["status"] == (
+        "runtime_unverified" if layer == "backend" else "passed"
+    )
+
+
 def test_stale_and_duplicate_evidence_rejected(tmp_path: Path) -> None:
     _source(tmp_path, MARK + "\ndef test_case(): pass")
     tests = declarations(tmp_path, {VER})

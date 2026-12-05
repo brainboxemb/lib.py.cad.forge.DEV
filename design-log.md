@@ -281,7 +281,7 @@ Candidate qualification and test-track #442 delivery remain pending.
 
 Change 0187 / #440, affirmative maintainer continuation after the bounded
 repair proposal. S95 retains the parity-audit purpose and includes the
-first internal remediation from the [consumer blocker register](docs/design/consumer-blockers.md).
+first internal remediation from the [consumer blocker register](docs/notes/planning/consumer-blockers.md).
 No change to the following milestone order or public authoring syntax.
 
 Production pin 538faa7e999b5b40c111d1a7c105bbceb15c7ce5 supports the

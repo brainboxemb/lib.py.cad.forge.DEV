@@ -18,6 +18,27 @@ def test_archive_exact_source_and_evidence(
     parked: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    _check_archive(tmp_path, targeted_checkout, parked, False, monkeypatch)
+
+
+@pytest.mark.parametrize("targeted_checkout", [False, True])
+@pytest.mark.parametrize("parked", [False, True])
+def test_archive_dhf_exact_source_and_evidence(
+    tmp_path: Path,
+    targeted_checkout: bool,
+    parked: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _check_archive(tmp_path, targeted_checkout, parked, True, monkeypatch)
+
+
+def _check_archive(
+    tmp_path: Path,
+    targeted_checkout: bool,
+    parked: bool,
+    dhf: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     step_name = "step0003" if parked else "step0002"
     repo = tmp_path / "source"
     remote = tmp_path / "remote.git"
@@ -52,7 +73,8 @@ def test_archive_exact_source_and_evidence(
     git("branch", "archive/steps", parent)
     git("rm", "-r", "step0000", "step0001")
     (repo / "step.txt").write_text(f"{step_name}\n")
-    index = repo / "docs/history/snapshots.json"
+    docs = repo / ("docs/dhf" if dhf else "docs")
+    index = docs / "history/snapshots.json"
     index.parent.mkdir(parents=True)
     index.write_text(
         json.dumps(

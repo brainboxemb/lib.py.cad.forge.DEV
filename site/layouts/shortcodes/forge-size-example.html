@@ -1,0 +1,14 @@
+<div class="forge-size-example">
+  <div class="forge-size-code">{{ .Page.RenderString (dict "display" "block") .Inner }}</div>
+  <figure class="forge-size-figure">
+    <svg viewBox="0 0 272 220" role="img" aria-label="Two rectangular plate size variants, drawn at the same scale">
+      <text x="16" y="21" class="forge-diagram-label">{{ .Get 0 }}</text>
+      <rect x="16" y="31" width="{{ .Get 2 }}" height="{{ .Get 6 }}" rx="1" class="forge-diagram-fill"/>
+      <text x="16" y="96" class="forge-diagram-dimension">{{ .Get 1 }}</text>
+      <text x="16" y="132" class="forge-diagram-label">{{ .Get 3 }}</text>
+      <rect x="16" y="142" width="{{ .Get 5 }}" height="{{ .Get 6 }}" rx="1" class="forge-diagram-fill"/>
+      <text x="16" y="207" class="forge-diagram-dimension">{{ .Get 4 }}</text>
+    </svg>
+    <figcaption>Expected dimensions from the example, top view at one common scale. Illustration, not a native CAD screenshot.</figcaption>
+  </figure>
+</div>

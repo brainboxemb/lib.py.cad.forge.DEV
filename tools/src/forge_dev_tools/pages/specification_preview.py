@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -10,7 +11,7 @@ from urllib.parse import quote
 
 from forge_dev_tools.documentation import generate
 from forge_dev_tools.layout import step_name
-from forge_dev_tools.pages.generator import _modeling_pages, _page
+from forge_dev_tools.pages.generator import _modeling_pages, _page, _reader_routes
 from forge_dev_tools.verification_links import declarations
 
 
@@ -54,18 +55,48 @@ def render_preview(
     # Local run paths are not published build-branch links.
     for op in data["operations"]:
         op["evidence"] = {}
-    _modeling_pages(output, data)
+        if (
+            observed is not None
+            and evidence is not None
+            and manifest["result"] == "passed"
+        ):
+            _copy_size_previews(op, evidence, output)
+    walkthroughs = _modeling_pages(output, data)
     lines = [
         status,
         "",
         f"Source revision: `{source_sha}`",
         "",
-        "[Combined specifications](specifications/) · [API Reference](api/)",
-        "",
+        *_reader_routes(
+            walkthroughs=walkthroughs, authoring=False, specifications=True
+        ),
     ]
     if observed is not None and run_id is not None:
         lines.append(f"[Exact qualification run]({base}/actions/runs/{run_id})")
     _page(output / "_index.md", "Candidate specification preview", "\n".join(lines))
+
+
+def _copy_size_previews(
+    operation: dict[str, Any], evidence: Path, output: Path
+) -> None:
+    """Expose only the existing exact-run PNGs in the Configuration page bundle."""
+    if operation["id"] != "body.configure":
+        return
+    names = ("preview-medium.png", "preview-small.png")
+    sources = [evidence / "examples/configured_body" / name for name in names]
+    if not all(
+        path.is_file() and path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+        for path in sources
+    ):
+        return
+    for example in operation["examples"]:
+        if example.get("file") != "examples/configured_body/model.py":
+            continue
+        bundle = output / "specifications/features/configuration"
+        bundle.mkdir(parents=True, exist_ok=True)
+        for source in sources:
+            shutil.copyfile(source, bundle / source.name)
+        example["variant_previews"] = list(names)
 
 
 def main() -> None:
