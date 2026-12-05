@@ -1,0 +1,133 @@
+verifications:
+  - id: VER-DRILL-PLAN
+    verifies: [SPEC-DRILL-APPLY, SPEC-DRILL-EXTENT, BKS-SC-DRILL-WIRE]
+    owner: unit.legacy
+    method: "Lower explicit absolute blind and through-all holes on a named plate."
+    criteria:
+      - "Two plan steps; exact native target, normalized direction, position and diameter; depth only for blind; original receiver identity and name retained."
+  - id: VER-DRILL-PARAMETER
+    verifies: [SPEC-DRILL-EDIT, BKS-SC-DRILL-PATTERN]
+    owner: unit.legacy
+    method: "Author a parameterized hole inside a named feature and pattern it."
+    criteria:
+      - "Named diameter parameter and feature label survive; native diameter is the parameter expression."
+  - id: VER-DRILL-BAD-DIAMETER
+    verifies: [SPEC-DRILL-SIZE]
+    owner: unit.legacy
+    method: "Try zero, negative and boolean diameter."
+    criteria:
+      - "Each raises ForgeError."
+  - id: VER-DRILL-PLACEMENT
+    verifies: [SPEC-DRILL-APPLY, SPEC-DRILL-ENTRY, BKS-SC-DRILL-WIRE]
+    owner: unit.legacy
+    method: "Attempt application before placement, then lower a placed through-all hole with omitted direction."
+    criteria:
+      - "Unplaced operation fails; neutral direction is absent, native depth and direction fields are omitted, and the target is retained."
+  - id: VER-DRILL-OPTIONS
+    verifies: [SPEC-DRILL-OPTIONS, BKS-SC-DRILL-WIRE]
+    owner: unit.legacy
+    method: "Lower counterbore, countersink and standard cosmetic threaded holes."
+    criteria:
+      - "Exact expected recess sizes/depth/angle and thread designation, handedness, modeled flag and depth; standard threaded hole omits drill diameter."
+  - id: VER-DRILL-FACE-OWNER
+    verifies: [SPEC-DRILL-FACE]
+    owner: unit.legacy
+    method: "Attach a hole to a plate datum and try applying it to an equal but distinct plate."
+    criteria:
+      - "Native plan retains the exact original face owner; distinct receiver fails."
+  - id: VER-DRILL-RADIUS
+    verifies: [SPEC-DRILL-SIZE, SPEC-DRILL-EDIT]
+    owner: unit.legacy
+    method: "Compare equivalent radius and diameter inputs for all four kinds, including a symbolic radius."
+    criteria:
+      - "All equivalent constructors agree; standard threaded diameter is absent; the only driving parameter is the authored radius and evaluated diameter is twice its value."
+  - id: VER-DRILL-BAD-SIZE
+    verifies: [SPEC-DRILL-SIZE]
+    owner: unit.legacy
+    method: "Try seven missing, conflicting or boolean radius/diameter requests."
+    criteria:
+      - "Each raises ForgeError."
+  - id: VER-DRILL-AFTER-FILLET
+    verifies: [SPEC-DRILL-APPLY, SPEC-DRILL-FACE]
+    owner: unit.legacy
+    method: "Place a hole on the filleted receiver's top datum and apply using plus, minus or union operator."
+    criteria:
+      - "The exact current receiver and local datum identity survive; minus and pipe are rejected."
+  - id: VER-DRILL-API-OWNER
+    verifies: [SPEC-DRILL-APPLY]
+    owner: unit.legacy
+    method: "Inspect all four public constructors."
+    criteria:
+      - "Each is exported by frontend.primitives3d and implemented in its hole module."
+  - id: VER-DRILL-EXTENT
+    verifies: [SPEC-DRILL-EXTENT]
+    owner: unit.legacy
+    method: "Compare default and explicit extent forms across all four hole families."
+    criteria:
+      - "Default equals through-all; depth equals explicit through_all=False; contradictory, missing, nonboolean and nonpositive depth forms fail."
+  - id: VER-DRILL-ENTRY-INTERIOR
+    verifies: [BKS-SC-DRILL-GUARD]
+    owner: unit.backend
+    method: "Supply an exact planar-face interior hit, then mark the hit as an edge."
+    criteria:
+      - "One candidate ray; the interior hit validates and the edge fails as ambiguous."
+  - id: VER-DRILL-ENTRY-MISSING
+    verifies: [BKS-SC-DRILL-GUARD]
+    owner: unit.backend
+    method: "Supply a planar candidate but no ray intersection."
+    criteria:
+      - "Reject with HOLE_ENTRY_NOT_FOUND."
+  - id: VER-DRILL-ENTRY-RAYS
+    verifies: [BKS-SC-DRILL-GUARD]
+    owner: unit.backend
+    method: "Compare a point on one observed plane and another on two planes."
+    criteria:
+      - "The exact single ray and two-candidate count agree."
+  - id: VER-DRILL-NORMAL-NATIVE
+    verifies: [SPEC-DRILL-ENTRY, BKS-SC-DRILL-GUARD, BKS-SC-DRILL-WIRE]
+    owner: integration.forge
+    method: "Drill four absolute entries on unrotated and rotated plates without an explicit direction."
+    criteria:
+      - "One closed body has independent through-hole volume; native target is Plate and depth and direction remain omitted."
+  - id: VER-DRILL-BAD-ENTRY-NATIVE
+    verifies: [SPEC-DRILL-ENTRY, BKS-SC-DRILL-GUARD]
+    owner: integration.forge
+    method: "Drill an off-body, edge and corner entry with omitted direction."
+    criteria:
+      - "All three requests fail in backend_execution."
+  - id: VER-DRILL-ABSOLUTE-EDIT
+    verifies: [SPEC-DRILL-EDIT, BKS-SC-DRILL-EDIT]
+    owner: integration.forge
+    method: "Save and reopen a through-hole with symbolic absolute coordinates, then edit height and entry X."
+    criteria:
+      - "Native position retains both expressions and omits direction; both edits succeed, closed volume and measured radius-three cylinder center agree."
+  - id: VER-DRILL-DEPTH-EDIT
+    verifies: [SPEC-DRILL-EXTENT, SPEC-DRILL-EDIT, BKS-SC-DRILL-EDIT]
+    owner: integration.forge
+    method: "Execute blind and through-all drilling from the composite receiver's actual top and reopen for diameter change."
+    criteria:
+      - "Original closed named receiver has independent removed volume for depth four or 22; native solid.hole is used and edited volume matches diameter eight."
+  - id: VER-DRILL-VARIANTS
+    verifies: [SPEC-DRILL-OPTIONS, BKS-SC-DRILL-GEOMETRY]
+    owner: integration.forge
+    method: "Execute five canonical simple, counterbore, countersink, cosmetic threaded and face examples."
+    criteria:
+      - "Exact committed IR, one closed named plate, independent analytic removed volume and saved model/preview/trace evidence."
+  - id: VER-DRILL-FACE-EDIT
+    verifies: [SPEC-DRILL-FACE, SPEC-DRILL-EDIT, BKS-SC-DRILL-EDIT]
+    owner: integration.forge
+    method: "Drill a face-attached blind hole and edit receiver height in the active design."
+    criteria:
+      - "The height change succeeds and both analytic volumes retain the fixed blind removal."
+  - id: VER-DRILL-PATTERN
+    verifies: [BKS-SC-DRILL-PATTERN]
+    owner: integration.forge
+    method: "Pattern an absolute or face-attached named hole in a plate."
+    criteria:
+      - "One closed named plate has independently expected volume and exactly three radius-three cylinder centers at -20, 0 and 20; saved design retained."
+  - id: VER-DRILL-TARGET-NATIVE
+    verifies: [SPEC-DRILL-FACE, BKS-SC-DRILL-GEOMETRY]
+    owner: integration.forge
+    method: "Drill a rotated plate's right face beside an independent neighbor."
+    criteria:
+      - "Only the plate loses the analytic hole volume, the neighbor retains its full volume and all bodies are closed."

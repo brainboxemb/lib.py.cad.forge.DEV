@@ -41,7 +41,7 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert '"Forge native" "ok" "1 passed"' in page
     assert 'forge-record "ver-unmapped" "Unmapped"' in page
     assert '"Forge native" "unknown" "Unmapped"' in page
-    assert "\\n# Shell\\n" not in page
+    assert "\n# Shell\n" not in page
     assert "### Measure the resulting body" not in page
     assert "API definition — signatures, parameters and examples" in page
     assert page.index("## Shell") < page.index("## Expected behavior")

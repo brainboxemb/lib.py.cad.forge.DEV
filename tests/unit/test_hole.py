@@ -20,6 +20,7 @@ from forge.ir.scalar import scalar_value
 
 
 @pytest.mark.parametrize("depth", [None, 4])
+@pytest.mark.verifies("VER-DRILL-PLAN", id="TEST-DRILL-PLAN")
 def test_native_hole_plan(depth):
     body = Box(60, 40, 10, name="Plate")
     drilled = body + Hole(d=6, depth=depth, direction=Vector(0, 0, -2)).at(0, 0, 5)
@@ -41,6 +42,7 @@ def test_native_hole_plan(depth):
     assert drilled.to_ir().geometry.source is body.to_ir()
 
 
+@pytest.mark.verifies("VER-DRILL-PARAMETER", id="TEST-DRILL-PARAMETER")
 def test_parameter_and_named_hole():
     body = Box(60, 40, 10)
     with feature("mount") as mount:
@@ -56,11 +58,13 @@ def test_parameter_and_named_hole():
 
 
 @pytest.mark.parametrize("d", [0, -1, True])
+@pytest.mark.verifies("VER-DRILL-BAD-DIAMETER", id="TEST-DRILL-BAD-DIAMETER")
 def test_invalid_hole_diameter(d):
     with pytest.raises(ForgeError):
         Hole(d=d)
 
 
+@pytest.mark.verifies("VER-DRILL-PLACEMENT", id="TEST-DRILL-PLACEMENT")
 def test_hole_requires_placement_but_direction_can_be_unresolved():
     with pytest.raises(ForgeError):
         Box(60, 40, 10) + Hole(d=6)
@@ -93,6 +97,7 @@ def test_hole_requires_placement_but_direction_can_be_unresolved():
         ),
     ],
 )
+@pytest.mark.verifies("VER-DRILL-OPTIONS", id="TEST-DRILL-OPTIONS")
 def test_native_hole_options(hole, expected):
     model = Box(60, 40, 10) + hole.at(0, 0, 5)
     plan = ShapeTranslator().translate(ModelIR((model.to_ir(),)))
@@ -102,6 +107,7 @@ def test_native_hole_options(hole, expected):
         assert "diameter" not in params
 
 
+@pytest.mark.verifies("VER-DRILL-FACE-OWNER", id="TEST-DRILL-FACE-OWNER")
 def test_face_hole_receiver_identity():
     plate = Box(60, 40, 10)
     hole = Hole(d=6).on(plate.top, x=10, y=5)
@@ -112,6 +118,7 @@ def test_face_hole_receiver_identity():
         Box(60, 40, 10) + hole
 
 
+@pytest.mark.verifies("VER-DRILL-RADIUS", id="TEST-DRILL-RADIUS")
 def test_radius_alternatives_and_symbolic_identity():
     assert Hole(r=3) == Hole(d=6)
     assert CounterboreHole(
@@ -149,11 +156,13 @@ def test_radius_alternatives_and_symbolic_identity():
         (ThreadedHole, {"thread": "M6", "d": 5, "r": 2.5}),
     ],
 )
+@pytest.mark.verifies("VER-DRILL-BAD-SIZE", id="TEST-DRILL-BAD-SIZE")
 def test_invalid_radius_alternatives(constructor, kwargs):
     with pytest.raises(ForgeError):
         constructor(**kwargs)
 
 
+@pytest.mark.verifies("VER-DRILL-AFTER-FILLET", id="TEST-DRILL-AFTER-FILLET")
 def test_hole_application_after_fillet_preserves_exact_receiver():
     plate = Box(60, 40, 10).fillet(2, edges=Edges.VERTICAL)
     placed = Hole(r=3).on(plate.top)
@@ -169,6 +178,7 @@ def test_hole_application_after_fillet_preserves_exact_receiver():
         plate | placed
 
 
+@pytest.mark.verifies("VER-DRILL-API-OWNER", id="TEST-DRILL-API-OWNER")
 def test_hole_family_is_owned_by_primitives3d():
     from forge.frontend import primitives3d
 
@@ -186,6 +196,7 @@ def test_hole_family_is_owned_by_primitives3d():
         (ThreadedHole, {"thread": "M6"}),
     ],
 )
+@pytest.mark.verifies("VER-DRILL-EXTENT", id="TEST-DRILL-EXTENT")
 def test_extent_contract_across_hole_family(constructor, options):
     assert constructor(**options) == constructor(**options, through_all=True)
     assert constructor(**options, depth=8) == constructor(

@@ -9,6 +9,7 @@ from forge.backend.solidcraft.commands.edge_modifier import EdgeModifierCommand
 from forge.ir.model import ModelIR
 
 
+@pytest.mark.verifies("VER-JOINEDGE-NATIVE-FILLET", id="TEST-JOINEDGE-NATIVE-FILLET")
 def test_mirrored_join_roots_survive_later_joins_and_saved_edit(
     native_case, forge_session, native_query
 ):
@@ -60,6 +61,45 @@ def test_mirrored_join_roots_survive_later_joins_and_saved_edit(
         assert result["errors"] == []
         _verify(fresh, reopened, native_query, 22)
         fresh.save(output / "edited.sc")
+
+
+@pytest.mark.verifies("VER-JOINEDGE-NATIVE-CHAMFER", id="TEST-JOINEDGE-NATIVE-CHAMFER")
+def test_scoped_join_root_chamfer(native_case, forge_session, native_query):
+    """Given: A named base and independently realized asymmetric retaining lip.
+    When: Chamfer the actual concave root by the two named operand faces.
+    Then: The exact diagonal plane and added triangular material agree.
+    """
+    with Sketch("Base profile", plane=Plane.XY) as base:
+        Rectangle2D(10, 10).move(-5, -5)
+    body = base.extrude(20, name="Base")
+    with Sketch("Lip profile", plane=Plane.XY, offset=2) as lip:
+        Rectangle2D(6, 3).move(2, -6.5)
+    tool = lip.extrude(16, name="Lip")
+    model = (body + tool).chamfer(
+        0.8, edges=Edges.between("Base", "Lip", faces=(Faces.RIGHT, Faces.BACK))
+    )
+    output, command = native_case("scoped_join_root_chamfer")
+    with forge_session(output, command) as (forge, backend):
+        forge.execute(ModelIR((model.to_ir(),)))
+        (actual,) = forge.measure()
+        assert actual.closed and actual.name == "Base"
+        assert actual.volume_mm3 == pytest.approx(2000 + 5 * 3 * 16 + 0.8**2 * 16 / 2)
+        assert actual.minimum == pytest.approx((-10, -10, 0))
+        assert actual.maximum == pytest.approx((5, 0, 20))
+        faces = native_query(backend, "model.faces", {"body": "Base"})["faces"]
+        (bevel,) = [
+            face
+            for face in faces
+            if face.get("plane_normal")
+            and abs(face["plane_normal"][0]) > 1e-6
+            and abs(face["plane_normal"][1]) > 1e-6
+        ]
+        assert bevel["plane_normal"] == pytest.approx(
+            (math.sqrt(0.5), math.sqrt(0.5), 0), abs=1e-6
+        )
+        assert bevel["centroid"] == pytest.approx((0.4, -4.6, 10), abs=1e-6)
+        assert bevel["area"] == pytest.approx(0.8 * math.sqrt(2) * 16)
+        forge.save(output / "model.sc")
 
 
 def _verify(forge, backend, query, height):

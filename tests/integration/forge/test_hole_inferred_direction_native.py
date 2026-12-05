@@ -12,6 +12,7 @@ from forge.ir.model import ModelIR
     ("rotation", "entry"),
     [(0, (0, 0, 5)), (0, (0, 0, -5)), (90, (5, 0, 0)), (90, (-5, 0, 0))],
 )
+@pytest.mark.verifies("VER-DRILL-NORMAL-NATIVE", id="TEST-DRILL-NORMAL-NATIVE")
 def test_inward_native_normal(rotation, entry, native_case, forge_session):
     """Given: A plate and an entry on its actual planar face after rotation.
     When: Drill through all with direction omitted.
@@ -34,6 +35,7 @@ def test_inward_native_normal(rotation, entry, native_case, forge_session):
 
 
 @pytest.mark.parametrize("entry", [(0, 0, 20), (30, 0, 5), (30, 20, 5)])
+@pytest.mark.verifies("VER-DRILL-BAD-ENTRY-NATIVE", id="TEST-DRILL-BAD-ENTRY-NATIVE")
 def test_undefined_or_ambiguous_native_normal_fails_closed(
     entry, native_case, forge_session
 ):
@@ -52,6 +54,7 @@ def test_undefined_or_ambiguous_native_normal_fails_closed(
     assert caught.value.phase == "backend_execution"
 
 
+@pytest.mark.verifies("VER-DRILL-ABSOLUTE-EDIT", id="TEST-DRILL-ABSOLUTE-EDIT")
 def test_symbolic_absolute_entry_keeps_native_expression_after_reopen(
     native_case, native_query, forge_session
 ):

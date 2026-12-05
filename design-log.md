@@ -276,3 +276,33 @@ qualified. #302 and #349 remain independent; #317's S75 evidence survives.
 No general topology manager. Reuse #429 native feasibility, require new
 public integration and saved edit evidence before accepting this step.
 Candidate qualification and test-track #442 delivery remain pending.
+
+## Step0095 — production parity reconciliation and detached multi-profile cut
+
+Change 0187 / #440, affirmative maintainer continuation after the bounded
+repair proposal. S95 retains the parity-audit purpose and includes the
+first internal remediation from the [consumer blocker register](docs/design/consumer-blockers.md).
+No change to the following milestone order or public authoring syntax.
+
+Production pin 538faa7e999b5b40c111d1a7c105bbceb15c7ce5 supports the
+retained native targeted extrusion cut. DEV S94 had preserved a detached
+SketchIR but realized disconnected regions as temporary new solids,
+conflicting with its single-new-body guard. For an unnamed, unshifted
+finite standard-plane detached sketch with multiple authored entities
+and no sketch patterns, used directly as a cut tool without copy or
+presentation/feature intent, bind its existing ExtrudeCommand to the
+observed receiver. Preserve native selected profiles and symbolic plane
+and distance fields. The existing applied-feature single-body guard
+remains unchanged; standalone multiple bodies, named/copied/shifted
+tools, general profile topology and join/intersection widening remain
+outside this repair. No frontend or IR change, no extra native RPCs.
+
+Focused S94 run 47506880571 at a1cb71a3 passed all five layers:
+1190 unit, 68 integration and 76 selected native, including nine new
+cheap plan cases and one new exact two-cavity save/reopen/height-depth
+edit proof. Full S95 candidate carries test-track #454's exact staged
+non-build payload (head 1a7f72ef; full run 47504513568, 1207 unit and
+431 native) with only additive registrations and new extrusion
+verification mappings. Full combined exact-head acceptance remains
+required; the catalog four-bay housing proof stays independent.
+#435, #436, #349, #210 and #450 are not solved by this change.

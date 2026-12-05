@@ -65,3 +65,11 @@ rows are keyboard-native disclosure controls with stable fragment targets.
 Historical records without guide metadata use the same compact layout.
 No formal behavior, verification identity, test assertion or evidence
 meaning is changed. Review the pilot before expanding authored guides.
+
+## Compatible development baseline
+
+The modeling track accepted S95 while this reader-task revision was being
+prepared. Rebase the presentation candidate onto dev 1597f3dd, retaining
+all newly accepted S95 source, API, tests and formal records. The only
+original overlap was branch-local build.yml, now selecting step0095.
+No accepted source or history is rewritten.

@@ -1,5 +1,8 @@
 schema: 2
 primary:
+  - test_detached_multi_profile_cut_native.py
+  - test_mirror_occurrence_native.py
+  - test_profile_identity_native.py
   - test_boolean_join_edges_native.py
   - test_component_presentation_native.py
   - test_construction_plane_native.py
@@ -120,10 +123,8 @@ legacy:
   - test_edge_composition_native.py
   - test_edge_groups_native.py
   - test_embedded_plate_native.py
-  - test_extrude_native.py
   - test_face_extrusion_native.py
   - test_faces_native.py
-  - test_hole_native.py
   - test_independent_bodies.py
   - test_modeled_thread_native.py
   - test_mounting_rail_native.py

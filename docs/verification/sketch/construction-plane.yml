@@ -30,13 +30,13 @@ verifications:
       - Initial native execution contains no solid.move command.
   - id: VER-FRAME-EULER-ORDER
     verifies: [SPEC-FRAME-ROTATION]
-    owner: unit.legacy
+    owner: unit.ir
     method: Compare a multi-axis explicit frame to independently calculated X-then-Y-then-Z rotation.
     criteria:
       - Noncommuting rotations produce the expected independent basis vectors.
   - id: VER-FRAME-SUPPORT-LIMITS
     verifies: [SPEC-FRAME-VALIDATION, SPEC-FRAME-LIMITS]
-    owner: unit.legacy
+    owner: unit.frontend
     method: Exercise explicit frames on nonstandard supports and unsupported operation combinations.
     criteria:
       - Explicit frames on face and reference supports are rejected.

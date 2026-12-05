@@ -1,0 +1,151 @@
+verifications:
+  - id: VER-PRES-BODY-ORDER
+    verifies: [SPEC-PRES-BODY, BKS-SC-PRES-ORDER]
+    owner: unit.legacy
+    method: "Construct both annotation orders on the same Boolean body and translate."
+    criteria:
+      - "Both IR values agree, geometry identity is unchanged, the original remains unannotated, normalized RGB and final plan material/appearance agree."
+  - id: VER-PRES-DENSITY
+    verifies: [SPEC-PRES-VALUE]
+    owner: unit.legacy
+    method: "Try five invalid body material densities."
+    criteria:
+      - "Zero, negative, greater than 1000, NaN and Boolean densities raise ForgeError."
+  - id: VER-PRES-RGB
+    verifies: [SPEC-PRES-VALUE]
+    owner: unit.legacy
+    method: "Try four invalid explicit body colors."
+    criteria:
+      - "Named, short, eight-digit and None colors raise ForgeError."
+  - id: VER-PRES-FINAL
+    verifies: [SPEC-PRES-BODY]
+    owner: unit.legacy
+    method: "Annotate a body before consuming it with a Boolean cut and translate."
+    criteria:
+      - "Translation raises ForgeError."
+  - id: VER-PRES-COPY-PLAN
+    verifies: [SPEC-PRES-COPY, BKS-SC-PRES-ORDER]
+    owner: unit.legacy
+    method: "Translate a material-annotated source and a moved copy with explicit appearance."
+    criteria:
+      - "Source plan retains material, the bound move requests a native copy and final plan retains the copy color."
+  - id: VER-PRES-REPLACE
+    verifies: [SPEC-PRES-BODY]
+    owner: unit.legacy
+    method: "Replace the material twice on an appearance-annotated body."
+    criteria:
+      - "Last material wins, appearance is retained and the original has no material."
+  - id: VER-PRES-CONTEXT
+    verifies: [SPEC-PRES-COMPONENT, SPEC-PRES-VALUE]
+    owner: unit.legacy
+    method: "Compare context defaults and fluent defaults."
+    criteria:
+      - "Fluent calls return the same component, both IR values agree, material identity is retained and no CAD parameter is published."
+  - id: VER-PRES-FACTORY
+    verifies: [SPEC-PRES-FACTORY]
+    owner: unit.legacy
+    method: "Pass material and appearance arguments to a decorated class factory."
+    criteria:
+      - "Body receives the explicit annotations; component material remains unset."
+  - id: VER-PRES-EXPOSURE
+    verifies: [SPEC-PRES-SEAL]
+    owner: unit.legacy
+    method: "Expose a completed component by copy, move, to_ir, child or feature access."
+    criteria:
+      - "Each subsequent appearance assignment raises the expected diagnostic and retains the original IR identity."
+  - id: VER-PRES-LINK-INTENT
+    verifies: [SPEC-PRES-SEAL, SPEC-PRES-OWNERSHIP]
+    owner: unit.legacy
+    method: "Annotate a nested child then create a linked copy."
+    criteria:
+      - "Linked source is the exact child definition; material identity is retained and subsequent assignment fails."
+  - id: VER-PRES-PRECEDENCE-PLAN
+    verifies: [SPEC-PRES-COMPONENT, SPEC-PRES-COPY, BKS-SC-PRES-ROOTS]
+    owner: unit.legacy
+    method: "Plan five directly owned roots with defaults, explicit categories and a copy."
+    criteria:
+      - "Ordered effective material names and appearance colors exactly match the independent expected lists."
+  - id: VER-PRES-INVALID-COMPONENT
+    verifies: [SPEC-PRES-VALUE, SPEC-PRES-COMPONENT]
+    owner: unit.legacy
+    method: "Try invalid typed component material, named appearance and zero material density."
+    criteria:
+      - "All three requests raise ForgeError."
+  - id: VER-PRES-CONFIG-SEAL
+    verifies: [SPEC-PRES-SEAL]
+    owner: unit.legacy
+    method: "Configure a material-annotated component and attempt later appearance assignment."
+    criteria:
+      - "Assignment fails with the before-exposing diagnostic."
+  - id: VER-PRES-MULTIBODY-GUARD
+    verifies: [SPEC-PRES-SCOPE, BKS-SC-PRES-ROOTS]
+    owner: unit.legacy
+    method: "Plan a component default with a two-body linear pattern root."
+    criteria:
+      - "Planning rejects the root with the single-body roots diagnostic."
+  - id: VER-PRES-BODY-NATIVE
+    verifies: [SPEC-PRES-BODY, BKS-SC-PRES-ORDER]
+    owner: native.legacy
+    method: "Execute both annotation orders on a cut body alongside an independent unassigned body."
+    criteria:
+      - "Analytic cut volume and mass agree; the exact material and RGB are assigned to Part and Other does not share the material."
+  - id: VER-PRES-COPY-NATIVE
+    verifies: [SPEC-PRES-COPY, BKS-SC-PRES-MATERIAL, BKS-SC-PRES-PERSIST]
+    owner: native.legacy
+    method: "Create annotated source, differently colored copy and case-insensitive material reuse; reopen and edit height."
+    criteria:
+      - "Exactly one material creation is issued; initial and reopened mass, material and RGB agree; original and copy volumes change from 2000 to 2400 after the saved edit."
+  - id: VER-PRES-BODY-CONFLICT
+    verifies: [BKS-SC-PRES-MATERIAL]
+    owner: native.legacy
+    method: "Execute two body material definitions sharing a case-insensitive name with different densities."
+    criteria:
+      - "ForgeError names the conflict, measure is empty and no backend geometry command is recorded."
+  - id: VER-PRES-BODY-EXAMPLE
+    verifies: [SPEC-PRES-BODY, BKS-SC-PRES-ORDER]
+    owner: native.legacy
+    method: "Execute the canonical body presentation example."
+    criteria:
+      - "One named Part is created; volume, analytic mass, exact material and RGB agree, and execution evidence is saved."
+  - id: VER-PRES-BODY-LINK
+    verifies: [SPEC-PRES-OWNERSHIP, BKS-SC-PRES-ROOTS]
+    owner: native.legacy
+    method: "Execute one explicitly annotated component and two linked copies."
+    criteria:
+      - "One component and two occurrences are created; three distinct body names retain exact material, color, volume and mass."
+  - id: VER-PRES-COMPONENT-NATIVE
+    verifies: [SPEC-PRES-COMPONENT, SPEC-PRES-OWNERSHIP, BKS-SC-PRES-ROOTS, BKS-SC-PRES-MATERIAL, BKS-SC-PRES-PERSIST]
+    owner: integration.forge
+    method: "Execute canonical nested, linked and independent component example, reopen and edit height."
+    criteria:
+      - "Four definitions and exact linked identity; exactly three named material creations; nine closed bodies have independently expected placement, bounds, volume, density, mass and RGB before and after the edit."
+  - id: VER-PRES-COMPONENT-CONFLICT
+    verifies: [BKS-SC-PRES-MATERIAL]
+    owner: integration.forge
+    method: "Execute two independent components with case-insensitive conflicting material densities."
+    criteria:
+      - "ForgeError names the conflict, measure is empty and no backend geometry command is recorded."
+  - id: VER-PRES-COMPONENT-COPY
+    verifies: [SPEC-PRES-COPY, SPEC-PRES-COMPONENT, BKS-SC-PRES-ROOTS]
+    owner: integration.forge
+    method: "Copy an explicitly annotated body within component defaults and override only its material."
+    criteria:
+      - "Exactly Seed and Copied exist with equal 500 mm3 volumes, distinct requested density/material and common explicit RGB."
+  - id: VER-PRES-NAME-BOUNDS
+    verifies: [SPEC-PRES-VALUE]
+    owner: unit.frontend
+    method: "Try empty, non-string and overlong material names and inspect accepted boundary values."
+    criteria:
+      - "Invalid names are rejected and accepted names are normalized within the declared bounds."
+  - id: VER-PRES-EXISTING-CONFLICT
+    verifies: [BKS-SC-PRES-MATERIAL]
+    owner: integration.forge
+    method: "Attempt to assign an authored material colliding with an existing incompatible or built-in native material."
+    criteria:
+      - "Reject before native geometry edits; do not silently reuse the incompatible definition."
+  - id: VER-PRES-BAD-OBSERVATION
+    verifies: [BKS-SC-PRES-OBSERVATION]
+    owner: unit.backend
+    method: "Supply scripted native material/appearance assignment responses with wrong body, material or color."
+    criteria:
+      - "Invalid response is rejected; no false successful assignment is recorded."

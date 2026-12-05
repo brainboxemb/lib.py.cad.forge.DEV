@@ -32,9 +32,7 @@ def test_box_combined_page_reuses_actual_api(tmp_path: Path) -> None:
     page = family.read_text(encoding="utf-8")
     assert page.index("## Expected behavior") < page.index("API definition")
     assert page.index("API definition") < page.index("Backend specification")
-    assert page.index("Backend specification") < page.index(
-        "Verification evidence"
-    )
+    assert page.index("Backend specification") < page.index("## Verification evidence")
     assert box["syntax"] in page
     assert "SPEC-BOX-GEOMETRY" in page
     assert "BKS-SC-BOX-PLACEMENT" in page
@@ -52,6 +50,55 @@ def test_box_combined_page_reuses_actual_api(tmp_path: Path) -> None:
     _modeling_pages(tmp_path, data)
     assert box["syntax"] in family.read_text(encoding="utf-8")
     assert box["syntax"] in api.read_text(encoding="utf-8")
+
+
+def test_configuration_reader_starts_with_exact_example(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    generate(ROOT, docs)
+    data = json.loads((docs / "modeling.json").read_text(encoding="utf-8"))
+    data["specifications"] = json.loads(
+        (docs / "specifications.json").read_text(encoding="utf-8")
+    )
+    _modeling_pages(tmp_path, data)
+    page = (
+        tmp_path / "specifications/features/configuration/index.md"
+    ).read_text(encoding="utf-8")
+    assert page.index("Create two sizes of the same plate") < page.index(
+        "## Expected behavior"
+    )
+    assert page.index("## Expected behavior") < page.index("## Verification evidence")
+    assert "model.configure(" in page
+    assert 'forge-size-example "Medium" "80 × 20 × 4 mm"' in page
+    assert '"Small" "60 × 20 × 4 mm"' in page
+    assert "SPEC-CONFIG-ROWS" in page
+    assert 'forge-record "ver-config-unrelated-parameter"' in page
+    assert "Evidence: **Mapping unavailable**." in page
+    assert "### Reject unrelated parameters" not in page
+
+
+@pytest.mark.parametrize(
+    ("guide", "message"),
+    [
+        ("guide: []", "Invalid family guide"),
+        ("guide: {unknown: value}", "Unknown family guide field"),
+        ("guide: {overview: 5}", "Missing overview"),
+        (
+            "guide: {example_api: primitives3d.sphere}",
+            "Guide example API is not linked",
+        ),
+    ],
+)
+def test_invalid_reader_guide(tmp_path: Path, guide: str, message: str) -> None:
+    root = tmp_path / "docs/specifications"
+    root.mkdir(parents=True)
+    (root / "box.yml").write_text(
+        "title: Box\napi: [primitives3d.box]\n"
+        + guide
+        + "\nspecifications:\n  - id: SPEC-BOX\n    statement: Box.\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match=message):
+        load_specifications(tmp_path, {"primitives3d.box", "primitives3d.sphere"})
 
 
 def test_no_specification_is_valid_for_old_snapshots(tmp_path: Path) -> None:

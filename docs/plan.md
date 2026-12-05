@@ -23,7 +23,7 @@ Inspect live GitHub issues, PRs and accepted evidence before acting.
 | S92 | Positioned and rotated sketch frames (#291, #297) | Accepted #416 + archive repair #422, 6430d952; full 47400418399 and permanent 47400891665 passed; snapshot/step0092 exact tree verified. Public reusable plane/mirror contract remains #297 for review. |
 | S93 | Component material and appearance (#314) | Accepted #434 at `3f3ba428`; permanent qualification 47446822978; immutable `snapshot/step0093` |
 | S94 | Generated face and edge references (#317, #294, #302, #349) | Accepted #443 at `20199281`, including test consolidation #442; permanent qualification 47452535471; immutable `snapshot/step0094`. Bounded named-operand join edge selection; actual MFT consumer and remaining face/datum cases stay separate. |
-| S95 | Production API parity audit (#423) | Next: reconcile the pinned S92 inventory with accepted S93/S94 and current consumer evidence; prioritize actual migration blockers before proposing new APIs. |
+| S95 | Production API parity audit (#423); first bounded detached multi-profile cut repair (#440) | Candidate #457: S94-focused native and nine unit proofs passed; full combined S95 acceptance pending. Other consumer issues and S96–S101 ordering unchanged. |
 | S96 | Forge-owned modeling skills and API knowledge bundle (#339) | Versioned validated knowledge |
 | S97 | Assembly ownership, semantic attachments and native joints (#412) | Restore production parity incrementally; existing Component/Occurrence is the foundation |
 | S98 | Sheet-metal rules, sheet base and contour flange (#413) | Proposed next parity slice; open sketch chains and native sheet history |

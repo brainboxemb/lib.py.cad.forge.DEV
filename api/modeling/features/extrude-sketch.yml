@@ -31,6 +31,11 @@ description: |
   nested pairs of rectangles/circles until general planar regions are proven.
   Keep a through-all cut extrusion in a variable, subtract it from its receiver,
   then pass that exact variable to the body pattern to repeat the native cut.
+  A finite cut can apply multiple independent closed regions from one
+  detached explicit standard-plane sketch directly to the receiver, when
+  the tool is unnamed, unshifted, not copied and has no sketch patterns.
+  Standalone multi-body extrusion, named/copied tools, and split receiver
+  results are not implied by this contract.
   Scalar extrusion distance may retain a parameter expression; tuple bounds
   currently remain literal.
 usage:

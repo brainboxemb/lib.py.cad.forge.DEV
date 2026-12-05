@@ -1,0 +1,79 @@
+verifications:
+  - id: VER-JOINEDGE-INTENT
+    verifies: [SPEC-JOINEDGE-INTENT]
+    owner: unit.frontend
+    method: "Build the named join spine with moved and mirrored copied tools and combine two scoped selectors."
+    criteria:
+      - "Receiver name is Base; exact first serialized selector and ordered member serialization agree."
+  - id: VER-JOINEDGE-OVERLOADS
+    verifies: [SPEC-JOINEDGE-COMPAT]
+    owner: unit.frontend
+    method: "Construct old name/name and cardinal/cardinal selectors and a scoped pair of equal directions."
+    criteria:
+      - "Both old serializations are unchanged and the scoped selector retains equal cardinal directions."
+  - id: VER-JOINEDGE-INVALID
+    verifies: [SPEC-JOINEDGE-INTENT]
+    owner: unit.frontend
+    method: "Construct eight invalid scoped names and cardinal combinations."
+    criteria:
+      - "Every combination raises the expected ForgeError."
+  - id: VER-JOINEDGE-ROLES
+    verifies: [SPEC-JOINEDGE-ROLES]
+    owner: unit.frontend
+    method: "Request three reversed, missing or unrelated receiver/tool pairs."
+    criteria:
+      - "Every request raises the unique named receiver and tool diagnostic."
+  - id: VER-JOINEDGE-HISTORY
+    verifies: [SPEC-JOINEDGE-ROLES, SPEC-JOINEDGE-SCOPE]
+    owner: unit.frontend
+    method: "Request a repeated tool label and a join followed by a cut."
+    criteria:
+      - "Each fails with its explicit identity or uninterrupted-history diagnostic."
+  - id: VER-JOINEDGE-PLAN
+    verifies: [BKS-SC-JOINEDGE-PLAN]
+    owner: unit.backend
+    method: "Plan three separately realized joins and two root selectors, then plan an ordinary selector."
+    criteria:
+      - "Exact join ordinals, predecessor targets and ordered cardinals agree; no named picks; ordinary plan has no join-edge requests."
+  - id: VER-JOINEDGE-DIRECT
+    verifies: [SPEC-JOINEDGE-SCOPE, BKS-SC-JOINEDGE-PLAN]
+    owner: unit.backend
+    method: "Plan scoped and ordinary selectors on a directly lowered primitive join."
+    criteria:
+      - "Scoped selector fails with the separately realized operands diagnostic; ordinary lowering has no CombineCommand."
+  - id: VER-JOINEDGE-OBSERVE
+    verifies: [BKS-SC-JOINEDGE-OBSERVE, BKS-SC-JOINEDGE-SURVIVE]
+    owner: unit.backend
+    method: "Observe two operand pairs and their topology through two joins with a mirrored identity and distractor."
+    criteria:
+      - "Exact receiver and tool identities survive, pending pair remains unresolved before its join, and each pair binds its current expected index."
+  - id: VER-JOINEDGE-BAD-INPUT
+    verifies: [BKS-SC-JOINEDGE-OBSERVE]
+    owner: unit.backend
+    method: "Supply four invalid pre-join source-face observations."
+    criteria:
+      - "Missing, ambiguous, nonexact and overlapping identities all raise ForgeError."
+  - id: VER-JOINEDGE-BAD-RESULT
+    verifies: [BKS-SC-JOINEDGE-SURVIVE]
+    owner: unit.backend
+    method: "Supply four invalid subsequent topology results."
+    criteria:
+      - "Missing, split, nonexact and unrelated adjacency all raise ForgeError."
+  - id: VER-JOINEDGE-NATIVE-FILLET
+    verifies: [SPEC-JOINEDGE-INTENT, SPEC-JOINEDGE-EDIT, BKS-SC-JOINEDGE-SURVIVE]
+    owner: integration.forge
+    method: "Execute two root fillets after four joins, reopen and edit height from 20 to 22."
+    criteria:
+      - "One modifier has exactly two references; one closed named body retains independent volume and bounds and two radius 0.8 cylinders with exact expected centers and vertical axes throughout."
+  - id: VER-JOINEDGE-DEMAND-RUNTIME
+    verifies: [BKS-SC-JOINEDGE-DEMAND]
+    owner: unit.backend
+    method: "Execute an ordinary join history with a scripted runtime and inspect the join-provenance observation calls."
+    criteria:
+      - "No join-provenance topology query is issued; the existing pure planning assertion alone is not runtime proof."
+  - id: VER-JOINEDGE-NATIVE-CHAMFER
+    verifies: [SPEC-JOINEDGE-INTENT, BKS-SC-JOINEDGE-SURVIVE]
+    owner: integration.forge
+    method: "Execute a scoped native chamfer with independent asymmetric join-edge geometry expectations."
+    criteria:
+      - "The exact selected root bevel is independently measured; the native fillet test is not a chamfer proof."

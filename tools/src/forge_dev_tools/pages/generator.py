@@ -837,7 +837,13 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             if targets.intersection(item["verifies"])
         ]
         lines = _family_reading_view(
-            data, family, selected, selected_geometry, clauses, backends, verifications,
+            data,
+            family,
+            selected,
+            selected_geometry,
+            clauses,
+            backends,
+            verifications,
             api_path,
         )
         for item in verifications:
@@ -933,7 +939,7 @@ def _family_reading_view(
     for clause in clauses:
         title = _spec_title(clause)
         anchor = clause["id"].lower()
-        label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title)} >}}}}'
+        label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title, ensure_ascii=False)} >}}}}'
         lines.append(f"| {label} | {_cell(clause['statement'])} |")
     lines.append("")
     if selected or selected_geometry:
@@ -967,7 +973,7 @@ def _family_reading_view(
         for item in backends:
             title = f"{_cell(item['backend'])} · {_spec_title(item)}"
             anchor = item["id"].lower()
-            label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title)} >}}}}'
+            label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title, ensure_ascii=False)} >}}}}'
             lines.append(
                 f"| {label} | {_cell(item['statement'])} "
                 f"Realizes: {_spec_refs(item['realizes'], spec_ids)} |"
@@ -1009,7 +1015,7 @@ def _family_reading_view(
         state = _verification_state(outcome)
         owner = _owner_title(item["owner"])
         header = " ".join(
-            json.dumps(value)
+            json.dumps(value, ensure_ascii=False)
             for value in (identifier.lower(), title, owner, state, outcome)
         )
         lines.extend(
@@ -1067,7 +1073,9 @@ def _box_configuration_diagram(example: dict[str, Any]) -> str | None:
         return None
     if length.get("type") != "parameter" or length.get("unit") != "mm":
         return None
-    if config["columns"] != ["parameter:" + length["name"]] or config.get("drives"):
+    if config["columns"] != ["parameter:" + str(length.get("name", ""))] or config.get(
+        "drives"
+    ):
         return None
     rows = config.get("rows", {})
     if not isinstance(rows, dict) or len(rows) != 2:
@@ -1093,7 +1101,7 @@ def _box_configuration_diagram(example: dict[str, Any]) -> str | None:
         args.extend(
             [
                 json.dumps(name),
-                json.dumps(f"{value:g} × {width:g} × {height:g} mm"),
+                json.dumps(f"{value:g} × {width:g} × {height:g} mm", ensure_ascii=False),
                 f"{value * scale:.3f}",
             ]
         )
@@ -1344,7 +1352,7 @@ def _modeling_presentation(data: dict[str, Any]) -> dict[str, Any]:
 def _page(path: Path, title: str, body: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        f"---\ntitle: {json.dumps(title)}\n---\n\n{body}\n", encoding="utf-8"
+        f"---\ntitle: {json.dumps(title, ensure_ascii=False)}\n---\n\n{body}\n", encoding="utf-8"
     )
 
 
