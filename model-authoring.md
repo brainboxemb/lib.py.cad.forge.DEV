@@ -96,7 +96,9 @@ A component may contain nested components; a separate public Assembly
 contract and native occurrence joints are not yet qualified. The
 [Step0097 positioning and assembly design](docs/design/s97-placement-and-assembly-contract.md)
 records the proposed complete receiver/target matrix, nested assemblies,
-and migration from geometric Shape.attach to alignment. It is not a
+and the proposed delivery split: joint-free nested assembly composition and
+positioning first, then native mechanical joints. Existing geometric
+Shape.attach and Shape Boolean operators remain unchanged. It is not a
 description of current capabilities.
 
 ## Profiles versus material operations
