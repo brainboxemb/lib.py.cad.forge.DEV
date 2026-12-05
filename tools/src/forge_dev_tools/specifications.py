@@ -149,6 +149,8 @@ def _records(
             raise ValueError(f"Invalid {prefix} ID: {identifier}")
         if identifier in identifiers:
             raise ValueError(f"Duplicate ID: {identifier}")
+        if "title" in record:
+            _statement(record, "title")
         identifiers.add(identifier)
     return records
 

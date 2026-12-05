@@ -36,3 +36,17 @@ the source documentation hierarchy (Change 0190) from presentation.
 5. Stage for normal reviewed integration. Trusted main renderer requires
    its normal reviewed infrastructure delivery before live publication;
    do not claim the shared /pr slot or change accepted snapshots.
+
+## Rendered preview review
+
+Run 47506693125 rendered the full Pages artifact 15927760812. The local
+Chromium review of the generated HTML and compiled CSS confirmed working
+native details, retained anchors, light/dark palette and no 390 px
+horizontal overflow. It also exposed duplicate H1 titles, generic labels
+and overly loose spacing. Correct these in the same candidate: one H1,
+optional source-authored descriptive titles (Configuration pilot, no changed
+SPEC/VER semantics or IDs), observed-result badges, compact paragraph
+rhythm and the production 1080 px navigation width. Older records without
+titles keep the deterministic fallback; optional titles are validated when
+present. This is presentation metadata only. Preserve the authoritative
+source titles when Change 0190 relocates Configuration YAML.

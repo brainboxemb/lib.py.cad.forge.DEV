@@ -37,8 +37,11 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert f"/blob/{BUILD}/{STEP}/tests/backend.xml" in page
     assert "Evidence: **Unmapped**." in page
     assert "2 verification obligations" in page
-    assert "### Shell {#ver-shell}" in page
-    assert "| [Shell](#ver-shell) | Forge native | 1 passed |" in page
+    assert "### Measure the resulting body {#ver-shell}" in page
+    assert "| [Measure the resulting body](#ver-shell) | Forge native | 1 passed |" in page
+    assert '{{< forge-status "ok" "1 passed" >}}' in page
+    assert '{{< forge-status "unknown" "Unmapped" >}}' in page
+    assert not page.startswith("# Shell")
     assert "| [Unmapped](#ver-unmapped) | Forge native | Unmapped |" in page
     assert '{{< forge-details "Technical details and test evidence" >}}' in page
     assert '{{< forge-details "Complete API contract" >}}' in page
@@ -204,6 +207,7 @@ def _artifacts() -> dict[str, str]:
         "verifications": [
             {
                 "id": "VER-SHELL",
+                "title": "Measure the resulting body",
                 "verifies": ["BKS-SC-SHELL"],
                 "owner": "integration.forge",
                 "method": "Measure body.",

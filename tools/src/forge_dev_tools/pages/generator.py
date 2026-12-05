@@ -815,14 +815,14 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             if targets.intersection(item["verifies"])
         ]
         lines = [
-            f"# {_cell(family['title'])}",
-            "",
             f"**{len(clauses)} functional specifications · "
             f"{len(backends)} backend specifications · "
             f"{len(verifications)} verification obligations**",
             "",
             f"Snapshot: **{_cell(data['step'])}** · "
             f"Qualification: **{_cell(data.get('qualification', 'unavailable'))}**",
+            "",
+            f"Qualified source: `{_cell(data.get('source_sha', 'Unavailable'))}`",
             "",
             "Read the expected behavior, then consult the API and test evidence.",
             "",
@@ -833,7 +833,7 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             identifier = clause["id"]
             lines.extend(
                 [
-                    f"### {_spec_title(identifier)} {{#{identifier.lower()}}}",
+                    f"### {_spec_title(clause)} {{#{identifier.lower()}}}",
                     "",
                     _cell(clause["statement"]),
                     "",
@@ -892,7 +892,7 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
                 if item["backend"] == backend:
                     lines.extend(
                         [
-                            f"#### {_spec_title(item['id'])} {{#{item['id'].lower()}}}",
+                            f"#### {_spec_title(item)} {{#{item['id'].lower()}}}",
                             "",
                             _cell(item["statement"]),
                             "",
@@ -1056,8 +1056,11 @@ def _verification_matrix(
     )
 
 
-def _spec_title(identifier: str) -> str:
-    """Give technical IDs a short readable label without changing identity."""
+def _spec_title(record: dict[str, Any]) -> str:
+    """Prefer a source-authored title; older evidence keeps an ID-derived label."""
+    if record.get("title"):
+        return _cell(record["title"])
+    identifier = record["id"]
     parts = identifier.split("-")
     offset = 3 if identifier.startswith("BKS-") else 2
     words = parts[offset:] or parts[-1:]
@@ -1104,6 +1107,20 @@ def _verification_summary(identifier: str, observed: dict[str, Any] | None) -> s
     return ", ".join(
         f"{count} {_cell(status)}" for status, count in sorted(counts.items())
     )
+
+
+def _verification_badge(identifier: str, observed: dict[str, Any] | None) -> str:
+    """Style observed outcomes without converting partial or missing evidence to pass."""
+    summary = _verification_summary(identifier, observed)
+    if re.fullmatch(r"[0-9]+ passed", summary):
+        state = "ok"
+    elif "failed" in summary or "error" in summary:
+        state = "failed"
+    elif summary in {"Mapping unavailable", "Unmapped"}:
+        state = "unknown"
+    else:
+        state = "pending"
+    return f'{{{{< forge-status "{state}" {json.dumps(summary)} >}}}}'
 
 
 def _verification_cases(identifier: str, observed: dict[str, Any] | None) -> list[str]:

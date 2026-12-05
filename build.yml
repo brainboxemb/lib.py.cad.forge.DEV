@@ -1,5 +1,5 @@
 schema: 1
 branch: issue/374-readable-specification-pages
 steps: [step0094]
-layers: [static, unit]
+layers: [static, unit, docs]
 run_strategy: fail-fast

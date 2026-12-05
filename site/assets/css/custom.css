@@ -77,3 +77,33 @@ html:not(.dark) .hextra-nav-container-blur {
   .content h2 { font-size: 1.35rem; }
   .forge-details { padding: .6rem .75rem; }
 }
+
+/* Match the production Forge navigation and compact documentation rhythm. */
+.hextra-max-navbar-width {
+  width: min(1080px, calc(100% - 44px)) !important;
+  max-width: 1080px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+html:not(.dark) .hextra-max-navbar-width > a:first-of-type {
+  color: #17375e !important; font-size: 1.19rem !important; font-weight: 800 !important;
+}
+html:not(.dark) .hextra-max-navbar-width > a:not(:first-of-type) {
+  color: #34445a !important; font-weight: 600 !important;
+}
+.content:has(.forge-details) p { margin-top: .75rem; margin-bottom: .75rem; }
+.content:has(.forge-details) h3 { margin-top: 1.65rem; margin-bottom: .55rem; }
+.forge-status {
+  display: inline-block; padding: .2rem .65rem; border-radius: 999px;
+  font-size: .82rem; font-weight: 700; line-height: 1.4;
+}
+.forge-status-ok { background: #e5f6e9; color: #166534; }
+.forge-status-pending { background: #fff1d9; color: #915b00; }
+.forge-status-failed { background: #fff5f5; color: #b71c1c; }
+.forge-status-unknown { background: var(--cad-soft); color: var(--cad-muted); }
+html.dark .forge-status-ok { background: #173c2a; color: #b7efc5; }
+html.dark .forge-status-pending { background: #493416; color: #ffe2aa; }
+html.dark .forge-status-failed { background: #4c2226; color: #ffb9b9; }
+@media (max-width: 680px) {
+  .content:has(.forge-details) h3 { margin-top: 1.3rem; }
+}
