@@ -1595,6 +1595,8 @@ def _profile_side_extent(
     geometry: ExtrudeIR, sketch_frame: Frame, normal: XYZ
 ) -> ScalarValue:
     """Resolve only exact side extrema of a single supported profile."""
+    if geometry.taper_deg != 0:
+        raise _unsupported_side_datum()
     source = geometry.source
     profile: object
     if isinstance(source, SketchIR):

@@ -3,6 +3,7 @@
 from collections.abc import Iterable
 from dataclasses import fields, is_dataclass
 
+from forge.ir.extrude import ExtrudeIR
 from forge.ir.parameter import DimensionedLiteralIR, ParameterIR, unit_role
 from forge.ir.primitives2d.slot import CurvedSlot2DIR
 from forge.ir.primitives3d.hole import CountersinkIR
@@ -167,6 +168,8 @@ def _geometry_scalars(
                     isinstance(value, (CountersinkIR, RevolveIR))
                     and field.name == "angle"
                 ):
+                    role = "deg"
+                if isinstance(value, ExtrudeIR) and field.name == "taper_deg":
                     role = "deg"
                 if isinstance(value, BodyPatternIR):
                     if field.name == "counts":

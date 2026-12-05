@@ -37,7 +37,10 @@ description: |
   Standalone multi-body extrusion, named/copied tools, and split receiver
   results are not implied by this contract.
   Scalar extrusion distance may retain a parameter expression; tuple bounds
-  currently remain literal.
+  currently remain literal. Nonzero or symbolic taper_deg supports one
+  finite one-sided rectangle or circle; positive expands, negative contracts.
+  The initial scope excludes through-all, symmetric/interval, explicit
+  region selection and patterned taper. Zero preserves straight extrusion.
 usage:
   - description: Extrude the source into a solid.
     code: |
@@ -107,6 +110,12 @@ parameters:
     kind: keyword-only
     default: null
     description: Exact local XY points or a fixed owner-local grid subset.
+  - name: taper_deg
+    type: Scalar
+    kind: keyword-only
+    default: 0
+    unit: deg
+    description: Signed draft angle away from the start plane, strictly between -90 and 90.
 returns: Shape
 return_description: An extrusion Shape or deferred through-all tool.
 examples:

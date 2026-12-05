@@ -83,6 +83,7 @@ class Shape2D:
         *,
         dir: Direction | None = None,
         name: str | None = None,
+        taper_deg: Scalar = 0,
     ) -> Shape:
         """Extrude this completed planar source into a solid.
 
@@ -90,13 +91,22 @@ class Shape2D:
             distance: Signed length or independent signed extent bounds in mm.
             dir: Optional explicit direction; BOTH means total thickness.
             name: Optional authored body name.
+            taper_deg: Signed one-sided draft angle in degrees for a rectangle
+                or circle; positive expands away from the starting plane.
 
         Returns:
             A new solid preserving the authored extrusion intent.
         """
         require_owned(self)
         extent = distance if isinstance(distance, tuple) else dimension_value(distance)
-        result = Shape(ShapeIR(ExtrudeIR(self.to_ir(), extent, dir), name=name))
+        result = Shape(
+            ShapeIR(
+                ExtrudeIR(
+                    self.to_ir(), extent, dir, taper_deg=dimension_value(taper_deg)
+                ),
+                name=name,
+            )
+        )
         register(result, self)
         return result
 

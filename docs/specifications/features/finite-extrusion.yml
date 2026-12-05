@@ -12,3 +12,6 @@ specifications:
   - id: SPEC-EXTRUDE-DETACHED-CUT
     refines: [REQ-002, REQ-014]
     statement: "A finite detached explicit standard-plane sketch with multiple closed regions may be subtracted as one unnamed, unshifted, non-copied tool without sketch patterns. Preserve native profile selection, symbolic extent and exact receiver; standalone multiple bodies and split receiver results are not implied."
+  - id: SPEC-EXTRUDE-TAPER
+    refines: [REQ-002, REQ-010, REQ-014]
+    statement: "Finite single-direction rectangle or circle extrusion accepts a signed angular expression taper_deg. Positive expands from the sketch plane; negative contracts. Literal zero retains the previous straight IR and commands. Symbolic zero remains editable. Unqualified multi-region, patterned, through-all, symmetric and interval taper are rejected."

@@ -139,6 +139,7 @@ class Sketch:
         dir: Direction | None = None,
         name: str | None = None,
         profiles: list[tuple[float, float]] | SketchProfileSelection | None = None,
+        taper_deg: Scalar = 0,
     ) -> Shape:
         """Extrude this completed planar source into a solid.
 
@@ -149,6 +150,9 @@ class Sketch:
             name: Optional authored body name.
             profiles: Exact closed regions containing local XY points, or an
                 owner-local grid selection.
+            taper_deg: Signed draft angle in degrees; positive expands away
+                from the start plane. Nonzero taper requires a finite one-sided
+                rectangle or circle without pattern or region selection.
 
         Returns:
             An extrusion Shape, or a deferred through-all tool for subtraction.
@@ -178,7 +182,15 @@ class Sketch:
             selection = PointProfileSelectionIR(tuple(profiles))
         result = Shape(
             ShapeIR(
-                ExtrudeIR(self.to_ir(), extent, dir, through_all, selection), name=name
+                ExtrudeIR(
+                    self.to_ir(),
+                    extent,
+                    dir,
+                    through_all,
+                    selection,
+                    dimension_value(taper_deg),
+                ),
+                name=name,
             )
         )
         register(result, self)

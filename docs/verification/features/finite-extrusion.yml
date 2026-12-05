@@ -45,3 +45,16 @@ verifications:
     criteria:
       - "One closed body, one sketch and one targeted cut; no separate cutter or combine."
       - "Independent volume, bounds, both cavity wall and floor locations, and symbolic plane origin agree before and after each saved edit and restore."
+  - id: VER-EXTRUDE-TAPER-PLAN
+    verifies: [SPEC-EXTRUDE-TAPER, BKS-SC-EXTRUDE-TAPER]
+    owner: unit.frontend
+    method: "Author rectangle/circle taper and compare neutral serialization and native translation; reject invalid extent, shape and unit combinations."
+    criteria:
+      - "Default and literal zero retain previous intent and native fields."
+      - "Angular parameter including initial zero is retained with deg role; nonzero angle and explicit negative direction map exactly."
+  - id: VER-EXTRUDE-TAPER-NATIVE
+    verifies: [SPEC-EXTRUDE-TAPER, BKS-SC-EXTRUDE-TAPER]
+    owner: integration.forge
+    method: "Execute a non-square single rectangle draft, reopen and edit angle/height."
+    criteria:
+      - "One closed body, one native extrusion, expected independent volume, bounds and far-end face area after every edit."

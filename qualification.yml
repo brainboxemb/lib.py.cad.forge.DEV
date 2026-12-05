@@ -1,5 +1,6 @@
 schema: 2
 primary:
+  - test_tapered_extrude_native.py
   - test_detached_multi_profile_cut_native.py
   - test_mirror_occurrence_native.py
   - test_profile_identity_native.py

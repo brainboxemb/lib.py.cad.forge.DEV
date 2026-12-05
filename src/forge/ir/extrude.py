@@ -10,7 +10,7 @@ from forge.ir.profile_selection import (
     ProfileSelectionIR,
 )
 from forge.ir.scalar import ScalarIR
-from forge.ir.sketch import ProfileIR, SketchIR
+from forge.ir.sketch import Circle2DIR, ProfileIR, Rectangle2DIR, SketchIR
 from forge.shared.diagnostics import ForgeError
 from forge.shared.geometry.direction import Direction
 
@@ -24,6 +24,7 @@ class ExtrudeIR:
     direction: Direction | None = None
     through_all: bool = False
     profiles: ProfileSelectionIR | None = None
+    taper_deg: float | ScalarIR = 0
 
     def __post_init__(self) -> None:
         """Validate source and preserve scalar, symmetric or interval intent."""
@@ -42,6 +43,27 @@ class ExtrudeIR:
                 )
             if isinstance(self.profiles, PatternProfileSelectionIR):
                 self.profiles.selected_indices(self.source)
+        taper = self.taper_deg
+        angle = taper.evaluate() if isinstance(taper, ScalarIR) else taper
+        if not _finite(angle) or abs(angle) >= 90:
+            raise _invalid_taper()
+        if isinstance(taper, ScalarIR) or angle != 0:
+            profile = self.source
+            if isinstance(profile, SketchIR):
+                if profile.patterns or len(profile.entities) != 1:
+                    raise _invalid_taper()
+                profile = profile.entities[0]
+            if (
+                not isinstance(profile, (Rectangle2DIR, Circle2DIR))
+                or self.profiles is not None
+                or self.through_all
+                or self.direction is Direction.BOTH
+                or isinstance(self.distance, tuple)
+                or (
+                    isinstance(self.distance, ScalarIR) and self.distance.evaluate() < 0
+                )
+            ):
+                raise _invalid_taper()
         if type(self.through_all) is not bool:
             raise _invalid()
         if self.through_all:
@@ -127,6 +149,8 @@ class ExtrudeIR:
             result["through_all"] = True
         if self.profiles is not None:
             result["profiles"] = self.profiles.to_dict()
+        if self.taper_deg != 0:
+            result["taper_deg"] = dimension_dict(self.taper_deg)
         return result
 
 
@@ -143,5 +167,14 @@ def _invalid() -> ForgeError:
     return ForgeError(
         "INVALID_EXTRUDE",
         "Expected nonzero finite distance or ordered bounds spanning zero.",
+        "model_definition",
+    )
+
+
+def _invalid_taper() -> ForgeError:
+    return ForgeError(
+        "INVALID_TAPER",
+        "Expected finite taper strictly between -90 and 90 degrees on a "
+        "single finite one-sided rectangle or circle extrusion.",
         "model_definition",
     )

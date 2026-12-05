@@ -257,6 +257,7 @@ def test_layer_dependencies() -> None:
             "forge.backend.solidcraft.commands.command",
         },
         "ir/parameter_units.py": {
+            "forge.ir.extrude",
             "forge.ir.revolve",
             "forge.ir.primitives2d.slot",
             "forge.ir.primitives3d.hole",

@@ -12,7 +12,10 @@ description: |
   Native support is restricted to simple closed sketch regions and strictly
   nested pairs of rectangles/circles until general planar regions are proven.
   Scalar extrusion distance may retain a parameter expression; tuple bounds
-  currently remain literal.
+  currently remain literal. Nonzero or symbolic taper_deg supports one
+  finite one-sided rectangle or circle; positive expands, negative contracts.
+  The initial scope excludes through-all, symmetric/interval, explicit
+  region selection and patterned taper. Zero preserves straight extrusion.
 usage:
   - description: Extrude the source into a solid.
     code: |
@@ -34,6 +37,12 @@ parameters:
     kind: keyword-only
     default: null
     description: Optional authored body name.
+  - name: taper_deg
+    type: Scalar
+    kind: keyword-only
+    default: 0
+    unit: deg
+    description: Signed draft angle away from the start plane, strictly between -90 and 90.
 returns: Shape
 return_description: A new solid preserving the original planar source and extent.
 examples:

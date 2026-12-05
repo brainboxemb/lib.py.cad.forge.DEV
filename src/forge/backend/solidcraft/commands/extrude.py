@@ -20,6 +20,7 @@ class ExtrudeCommand(Command):
     through_all: bool = False
     all_profiles: bool = False
     points: tuple[tuple[float, float], ...] = ()
+    taper: float | str = 0
 
     def bind(self, target: str | None, tool: str | None) -> "ExtrudeCommand":
         """Bind an explicit observed target for an attached Boolean."""
@@ -52,6 +53,8 @@ class ExtrudeCommand(Command):
             params["body_name"] = self.body_name
         if self.distance2 is not None:
             params["distance2"] = self.distance2
+        if self.taper != 0:
+            params["taper"] = self.taper
         if (
             sum(
                 bool(value) for value in (self.all_profiles, self.profiles, self.points)

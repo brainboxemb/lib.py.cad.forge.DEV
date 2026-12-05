@@ -6,3 +6,6 @@ specifications:
   - id: BKS-SC-EXTRUDE-DETACHED-CUT
     realizes: [SPEC-EXTRUDE-DETACHED-CUT]
     statement: "Bind one native extrusion cut to the observed target, without realizing separate cutter solids. Retain the single-receiver guard and existing independent tool histories; saved changes to plane offset and depth retain both cavities."
+  - id: BKS-SC-EXTRUDE-TAPER
+    realizes: [SPEC-EXTRUDE-TAPER]
+    statement: "Lower the angular dependency directly to native solid.extrude taper. Preserve authored extent and exact receiver for an applied join; no Loft, numerical angle snapshot or extra topology approximation."

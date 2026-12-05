@@ -95,6 +95,8 @@ class ExtrudeTranslator:
                 command = ExtrudeCommand(-lower, "negative")
             else:
                 command = ExtrudeCommand(upper, "positive", -lower)
+        if intent.taper_deg != 0:
+            command = replace(command, taper=native_scalar(intent.taper_deg, "deg"))
         pattern_selection = None
         if isinstance(intent.profiles, PointProfileSelectionIR):
             command = replace(command, points=intent.profiles.points)

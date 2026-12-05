@@ -24,7 +24,7 @@ Inspect live GitHub issues, PRs and accepted evidence before acting.
 | S93 | Component material and appearance (#314) | Accepted #434 at `3f3ba428`; permanent qualification 47446822978; immutable `snapshot/step0093` |
 | S94 | Generated face and edge references (#317, #294, #302, #349) | Accepted #443 at `20199281`, including test consolidation #442; permanent qualification 47452535471; immutable `snapshot/step0094`. Bounded named-operand join edge selection; actual MFT consumer and remaining face/datum cases stay separate. |
 | S95 | Production API parity audit (#423); first bounded detached multi-profile cut repair (#440) | Accepted #457 at `1597f3dd`, permanent qualification/archive 47510112745, immutable `snapshot/step0095`. See [S95 parity inventory](design/production-parity-inventory-s95.md). Actual four-bay consumer and broader gaps remain open. |
-| S96 | Forge-owned modeling skills and API knowledge bundle (#339) | Change 0191 / design PR #459: versioned skill and digest manifest, existing projections and signature correction. Implementation subject to design approval. |
+| S96 | Consumer-driven modeling capability package (#435, #436, #349, #210, #450) | One numbered step: component-local names, mirror/remove identity, composite cardinal datums, associative occurrence placement, native tapered Extrude and dedicated TaperedBox. Incremental Forge qualification; consumer adoption independent. |
 | S97 | Assembly ownership, semantic attachments and native joints (#412) | Restore production parity incrementally; existing Component/Occurrence is the foundation |
 | S98 | Sheet-metal rules, sheet base and contour flange (#413) | Proposed next parity slice; open sketch chains and native sheet history |
 | S99 | Sheet-metal fold, edge flange, hem, path flange and perforation (#413) | Proposed subdivision, native saved edits and semantic selection |
@@ -80,8 +80,10 @@ reconciles the S92 audit and the [live consumer blocker register](design/consume
 actual four-bay consumer acceptance remains open. #210, #435, #436 and #349
 are confirmed upstream blockers; #450 native taper remains a requested
 parity extension. #294 remains open for actual MFT consumer qualification;
-#302 retains its separate scope. S96 design proposal #459 requires review;
-S97–S101 ordering unchanged.
+#302 retains its separate scope. Maintainer direction 2026-12-05:
+group the six modeling work items in S96, not six numbered snapshots.
+S97–S101 ordering unchanged. Knowledge #339 / design PR #459 is a
+parallel workstream, subject to its own review, not a CAD delivery gate.
 
 DEV S90 already supports nested Component/@component, linked occurrences,
 explicit placement/move/rotate, child feature references and configuration.
@@ -97,6 +99,34 @@ syntax; adjust the decomposition after reviewing the pinned production API.
 ## External CAD architecture research (non-blocking)
 
 Maintainer request 2026-12-04: [#418](https://github.com/brainboxemb/lib.py.cad.forge.DEV/issues/418) tracks the [PythonSCAD/build123d architecture review and improvement proposal](design/external-cad-architecture-review.md). Retain the current modeling sequence; revisit IR/backend boundaries, topology/provenance, dependency analysis, safe operation planning, modularity and measured reuse/caching at relevant milestones or concrete consumer/performance triggers. This research is not an approved implementation step or a delivery gate. Coordinate any independent geometry verification with #374 and obtain approval for separately scoped architectural changes.
+
+## S96 implementation scope and ownership
+
+One numbered S96 step with six internal checkpoints:
+- #435 component-local sketch and feature names.
+- #436 dependent mirror/remove body identity.
+- #349 composite cardinal datums.
+- #210 typed constants and associative occurrence translations.
+- #450 generic native tapered Extrude.
+- #450 dedicated TaperedBox using the shared tapered extrusion capability.
+
+Use change-first records, explicit contracts, cheap tests, minimal native
+reproductions, applicable saved-edit checks, and combined full qualification
+and permanent S96 snapshot. Approval of this work package does not freeze
+every detailed new API signature.
+
+Forge owns library correctness, representative regressions, native geometry,
+identity and parameter verification, and versioned delivery. Consumers own
+actual model migration, reference comparison, model-specific saved edits,
+fit/design acceptance, and their own CI and PR merges. Forge uses consumer
+reports as input and hands off qualified versions and scope; actual consumer
+validation is not a Forge step acceptance gate. Close resolved Forge scope
+on Forge qualification; leave broader unimplemented scope open and track
+consumer adoption separately.
+
+Knowledge #339 / design PR #459 continues independently of numbered CAD
+development. Coordinate eventual integration at an appropriate boundary.
+#302 and #297 remain separately tracked; no new step allocated here.
 
 ## Parallel test infrastructure (independent of modeling step order)
 
