@@ -94,8 +94,27 @@ not necessary to ask again for routine implementation choices.
   verified milestones, remaining risks and decisions accurately. Never imply
   unattended background progress or claim a duration that was not achieved.
 
-No automatic merge service or change to branch protection is authorized by
-this guidance. All merges remain explicit, evidence-based repository actions.
+## Merge policy — maintainer-directed 2026-12-05
+
+All merges remain explicit, evidence-based repository actions. Use the
+[shared merge-policy workflow on main](https://github.com/brainboxemb/lib.py.cad.forge.DEV/blob/main/.github/workflows/merge-policy.yml)
+via the owner-authorized `/merge` command on the PR. Never choose a merge method
+in a direct GitHub API call or use the merge button instead of the policy.
+The shared policy selects squash for temporary branches and merge commits
+only for direct promotion/synchronization of configured permanent tracks.
+Current-head checks and PR freshness are mandatory. Once a software merge is
+complete, verify its permanent qualification and accepted archive before the
+next dependent step. Markdown-only merges must not republish a frozen step.
+Reviewed `/merge-resolved` conflict recovery requires explicit qualification
+of changed software. Repository-level protection changes require separate
+administrative access; the existence of direct API options is not permission
+to bypass the policy.
+
+The S94/S95 development ancestry was repaired without changing source trees,
+qualified evidence or immutable snapshots. See
+[history repair record](docs/design/development-history-repair-20261205.md).
+Do not merge the pre-repair backup branches into dev. Rebase any old work onto
+the repaired dev ancestry, preserving its changes and original backup.
 
 ## Step completion retrospective
 
