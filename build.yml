@@ -1,5 +1,7 @@
 schema: 1
-branch: issue/440-detached-multi-profile-cut
+branch: issue/374-readable-specification-pages
 steps: [step0095]
 layers: [static, unit, integration, docs, backend]
 run_strategy: fail-fast
+model_collections: [configurations]
+risk_reason: "Capture actual native size variants in existing qualified configuration test; preserve all assertions and selection scope. Full primary at compatible integration."
