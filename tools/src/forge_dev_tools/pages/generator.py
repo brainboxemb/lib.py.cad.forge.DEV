@@ -311,27 +311,7 @@ class SiteGenerator:
                     if candidate:
                         text = _code(text, "text")
                     else:
-                        for artifact in (
-                            "ir.json",
-                            "execution.json",
-                            "verification.json",
-                        ):
-                            text = text.replace(
-                                f"../examples/single_box/{artifact}",
-                                self._link(
-                                    build, f"{step}/examples/single_box/{artifact}"
-                                ),
-                            )
-                        text = text.replace(
-                            "../examples/stub_single_box/execution.json",
-                            self._link(
-                                build, f"{step}/examples/stub_single_box/execution.json"
-                            ),
-                        )
-                        text = text.replace(
-                            "../examples/join/ir.json",
-                            self._link(build, f"{step}/examples/join/ir.json"),
-                        )
+                        text = self._evidence_links(text, step, build, evidence)
                     _page(
                         folder / "steps" / step / name / "index.md",
                         "Developer Reference"
@@ -671,6 +651,48 @@ class SiteGenerator:
         ):
             return revision
         return None
+
+    def _evidence_links(
+        self, text: str, step: str, build: str, evidence: set[str]
+    ) -> str:
+        """Resolve generated example links against this exact build inventory."""
+        lines = []
+        fence: str | None = None
+        for line in text.splitlines(keepends=True):
+            content = line.rstrip("\r\n")
+            ending = line[len(content) :]
+            mark = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", content)
+            if mark:
+                token, suffix = mark.groups()
+                if fence is None:
+                    fence = token
+                elif (
+                    token[0] == fence[0]
+                    and len(token) >= len(fence)
+                    and not suffix.strip()
+                ):
+                    fence = None
+                lines.append(line)
+                continue
+            match = (
+                re.fullmatch(r"\[([^\]\n]+)\]\(\.\./examples/([^\s)]+)\)", content)
+                if fence is None
+                else None
+            )
+            if match is None:
+                lines.append(line)
+                continue
+            label, target = match.groups()
+            path = f"{step}/examples/{target}"
+            if (
+                re.fullmatch(r"[A-Za-z0-9_./-]+", target)
+                and all(part not in ("", ".", "..") for part in target.split("/"))
+                and path in evidence
+            ):
+                lines.append(f"[{label}]({self._link(build, path)}){ending}")
+            else:
+                lines.append(f"{label} — evidence unavailable.{ending}")
+        return "".join(lines)
 
     def _link(self, revision: str, path: str) -> str:
         return f"{self._repo}/{revision}/{quote(path, safe='/')}"

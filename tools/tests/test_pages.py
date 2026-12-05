@@ -100,6 +100,73 @@ def test_step_model_results_image_first(tmp_path: Path, monkeypatch) -> None:
     assert "## Raw evidence" in page
 
 
+def test_step_documents_route_exact_evidence(tmp_path: Path, monkeypatch) -> None:
+    step = "step0095"
+    source = "a" * 40
+    build = "b" * 40
+    prefix = f"{step}/examples/"
+    valid = ("single_box/ir.json", "new_model/execution.json", "stub_new/trace.json")
+    missing = ("absent/ir.json", "wrong_step/ir.json", "../secret.json", "a/%2e/file")
+    links = "".join(f"[Evidence](../examples/{target})\n" for target in valid + missing)
+    untouched = (
+        "[External](https://example.com/../examples/other)\n"
+        "[Guide](../guide/)\n"
+        "````python\n"
+        "```\n"
+        "[Code](../examples/new_model/execution.json)\n"
+        "````\n"
+        "~~~text\n"
+        "[Code](../examples/new_model/execution.json)\n"
+        "~~~\n"
+    )
+    text = links + untouched
+    artifacts = {
+        f"{step}/manifest.json": json.dumps({"source_sha": source, "result": "passed"}),
+        f"{step}/docs/concepts.md": text,
+        f"{step}/docs/reference.md": text,
+        **{prefix + target: "{}" for target in valid},
+        "step0094/examples/wrong_step/ir.json": "{}",
+    }
+    reader = GitSource(tmp_path)
+    monkeypatch.setattr(reader, "revision", lambda ref: ref)
+    monkeypatch.setattr(reader, "files", lambda ref: ["step.txt"])
+    monkeypatch.setattr(reader, "read", lambda ref, path: artifacts[path])
+    generator = SiteGenerator(reader, "owner/repo")
+    generator._step(step, source, build, set(), set(artifacts), tmp_path)
+    expected = "".join(
+        f"[Evidence](https://github.com/owner/repo/blob/{build}/{prefix}{target})\n"
+        for target in valid
+    )
+    expected += "Evidence — evidence unavailable.\n" * len(missing) + untouched
+    for name in ("concepts", "reference"):
+        page = (tmp_path / "steps" / step / name / "index.md").read_text(
+            encoding="utf-8"
+        )
+        assert expected.rstrip() in page
+
+    generator._step(
+        step, source, build, set(), set(artifacts), tmp_path, candidate=True
+    )
+    for name in ("concepts", "reference"):
+        page = (tmp_path / "steps" / step / name / "index.md").read_text(
+            encoding="utf-8"
+        )
+        assert text.rstrip() in page
+        assert "evidence unavailable." not in page
+
+
+def test_evidence_links_preserve_line_endings(tmp_path: Path) -> None:
+    generator = SiteGenerator(GitSource(tmp_path), "owner/repo")
+    step = "step0095"
+    build = "b" * 40
+    path = f"{step}/examples/new/ir.json"
+    text = "[IR](../examples/new/ir.json)\r\n[Missing](../examples/new/absent.json)"
+    assert generator._evidence_links(text, step, build, {path}) == (
+        f"[IR](https://github.com/owner/repo/blob/{build}/{path})\r\n"
+        "Missing — evidence unavailable."
+    )
+
+
 def test_candidate_model_results_use_candidate_evidence(tmp_path: Path) -> None:
     generator = SiteGenerator(GitSource(tmp_path), "owner/repo")
     build = "b" * 40
