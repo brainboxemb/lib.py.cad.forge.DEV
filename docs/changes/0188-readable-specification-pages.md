@@ -1,0 +1,38 @@
+# Change 0188 — Reader-first Forge documentation presentation
+
+Maintainer direction 2026-12-05: use production SCPF cheatsheet and shared
+Forge colour styling as the visual reference; make configuration and other
+specification families readable to a first-time agent or engineer. Separate
+the source documentation hierarchy (Change 0190) from presentation.
+
+## Scope and design impact
+
+- Keep root api/ as the canonical public API; retain every existing
+  specification ID, verification ID, TEST ID, exact pytest node and source
+  or report link. No schema, source CAD, API, qualification or snapshot change.
+- Use the existing Hextra shell and SCPF palette, typography, wide page
+  settings, blue links and light/dark styling. Do not copy model-specific
+  catalog CSS or invent a second design system.
+- Present a short summary and readable clause headings, quick API usage,
+  functional and backend behavior, verification acceptance criteria and
+  observed case summaries. Collapse long API and technical test details
+  without removing them. Preserve existing anchor IDs and routes.
+- Display revision, qualification status and diagnostic/missing evidence
+  clearly. Never label a specification proved from a marker alone or
+  collapse omitted/unmapped/unavailable cases into success.
+
+## Ordered checkpoints
+
+1. Read the production reference stylesheet and Forge DEV renderer and
+   synthetic tests at pinned revisions. Use generated Markdown, not
+   hand-authored duplicates of Configuration.
+2. Implement presentation and test summary using the existing normalized
+   data. Add a narrowly scoped Hugo details shortcode; keep unsafe HTML
+   disabled. Retain all exact links and IDs.
+3. Run focused static/unit tooling and independent Pages preview; compare
+   Configuration, Shell, Box, matrix and historical/source-only variants.
+4. Review the rendered preview in light and dark modes, including small
+   screens, and verify navigation, anchors and keyboard-accessible details.
+5. Stage for normal reviewed integration. Trusted main renderer requires
+   its normal reviewed infrastructure delivery before live publication;
+   do not claim the shared /pr slot or change accepted snapshots.
