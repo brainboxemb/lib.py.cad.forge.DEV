@@ -257,6 +257,14 @@ def test_matrix_distinguishes_unmapped_not_collected_and_observed(
     assert "#ver-hole-copy-identity" in rows["VER-HOLE-COPY-IDENTITY"]
     assert "| 1 | passed: 1, skipped: 1 |" in rows["VER-HOLE-COPY-IDENTITY"]
     assert "| 1 | not collected (logical test): 1 |" in rows["VER-SHELL-NATIVE-RIM"]
+    family = (tmp_path / "specifications/primitives3d/hole-composition/index.md").read_text(
+        encoding="utf-8"
+    )
+    assert "1 passed, 1 skipped" in family
+    shell = (tmp_path / "specifications/features/shell/index.md").read_text(
+        encoding="utf-8"
+    )
+    assert "1 not collected" in shell
     assert "| Unmapped | — |" in rows["VER-SC-BOX-ANCHOR-EDIT"]
     del data["verification"]
     _modeling_pages(tmp_path, data)

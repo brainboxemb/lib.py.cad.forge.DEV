@@ -817,25 +817,72 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
         lines = [
             f"# {_cell(family['title'])}",
             "",
+            f"**{len(clauses)} functional specifications · "
+            f"{len(backends)} backend specifications · "
+            f"{len(verifications)} verification obligations**",
+            "",
+            f"Snapshot: **{_cell(data['step'])}** · "
+            f"Qualification: **{_cell(data.get('qualification', 'unavailable'))}**",
+            "",
+            "Read the expected behavior, then consult the API and test evidence.",
+            "",
             "## Functional specification",
             "",
-            "| ID | Behavior |",
-            "| --- | --- |",
         ]
         for clause in clauses:
-            lines.append(f"| {_cell(clause['id'])} | {_cell(clause['statement'])} |")
-        lines.append("")
+            identifier = clause["id"]
+            lines.extend(
+                [
+                    f"### {_spec_title(identifier)} {{#{identifier.lower()}}}",
+                    "",
+                    _cell(clause["statement"]),
+                    "",
+                    f"Reference: `{identifier}`",
+                    "",
+                ]
+            )
         if selected or selected_geometry:
             lines.extend(
                 [
+                    "## API definition",
+                    "",
                     f"[Standalone API Reference]({api_path})",
+                    "",
+                ]
+            )
+            if selected:
+                operation = selected[0]
+                lines.extend(
+                    [
+                        _cell(operation.get("summary", operation["description"])),
+                        "",
+                        _code(operation["syntax"], "python"),
+                        "",
+                    ]
+                )
+                if operation.get("usage"):
+                    usage = operation["usage"][0]
+                    lines.extend(
+                        [
+                            _cell(usage["description"]),
+                            "",
+                            _code(usage["code"], "python"),
+                            "",
+                        ]
+                    )
+            lines.extend(
+                [
+                    '{{< forge-details "Complete API contract" >}}',
                     "",
                     render_reference(
                         {**data, "operations": selected},
                         geometry_path=api_path + "geometry/",
-                        section_heading="API definition",
+                        section_heading="Complete API contract",
                         selected_geometry=selected_geometry,
                     ),
+                    "",
+                    "{{< /forge-details >}}",
+                    "",
                 ]
             )
         lines.extend(["", "## Backend specification", ""])
@@ -845,9 +892,13 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
                 if item["backend"] == backend:
                     lines.extend(
                         [
-                            f"**{_cell(item['id'])}** — {_cell(item['statement'])}",
+                            f"#### {_spec_title(item['id'])} {{#{item['id'].lower()}}}",
                             "",
-                            "Realizes: " + _cell(", ".join(item["realizes"])),
+                            _cell(item["statement"]),
+                            "",
+                            f"Reference: `{item['id']}`",
+                            "",
+                            "Realizes: " + _spec_refs(item["realizes"], spec_ids),
                             "",
                         ]
                     )
@@ -872,15 +923,32 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
                 )
             if runtime := observed.get("runtime"):
                 lines.extend([f"Native runtime: {_cell(runtime['cli_version'])}.", ""])
-        for item in verifications:
-            family_links.setdefault(item["id"], []).append((key, family["title"]))
+        if verifications:
             lines.extend(
                 [
-                    f"### {_cell(item['id'])} {{#{item['id'].lower()}}}",
+                    "| Behavior | Test layer | Observed cases |",
+                    "| --- | --- | --- |",
+                ]
+            )
+        for item in verifications:
+            identifier = item["id"]
+            title = _spec_title(identifier)
+            outcome = _verification_summary(identifier, observed)
+            lines.append(
+                f"| [{title}](#{identifier.lower()}) | "
+                f"{_owner_title(item['owner'])} | {outcome} |"
+            )
+        lines.append("")
+        local_ids = spec_ids | {item["id"] for item in backends}
+        for item in verifications:
+            identifier = item["id"]
+            family_links.setdefault(identifier, []).append((key, family["title"]))
+            lines.extend(
+                [
+                    f"### {_spec_title(identifier)} {{#{identifier.lower()}}}",
                     "",
-                    "Verifies: " + _cell(", ".join(item["verifies"])),
-                    "",
-                    f"Owner: {_cell(item['owner'])}",
+                    f"**{_verification_summary(identifier, observed)}** · "
+                    f"{_owner_title(item['owner'])}",
                     "",
                     _cell(item["method"]),
                     "",
@@ -888,9 +956,19 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
                     "",
                     *[f"- {_cell(criterion)}" for criterion in item["criteria"]],
                     "",
+                    '{{< forge-details "Technical details and test evidence" >}}',
+                    "",
+                    f"Verification ID: `{identifier}`",
+                    "",
+                    "Verifies: " + _spec_refs(item["verifies"], local_ids),
+                    "",
+                    f"Owner: {_cell(item['owner'])}",
+                    "",
+                    *_verification_cases(identifier, observed),
+                    "{{< /forge-details >}}",
+                    "",
                 ]
             )
-            lines.extend(_verification_cases(item["id"], observed))
         if not verifications:
             lines.append("No verification specification available.")
         _page(root / key / "index.md", family["title"], "\n".join(lines))
@@ -975,6 +1053,56 @@ def _verification_matrix(
         )
     _page(
         root / "verification-matrix/index.md", "Verification matrix", "\n".join(lines)
+    )
+
+
+def _spec_title(identifier: str) -> str:
+    """Give technical IDs a short readable label without changing identity."""
+    parts = identifier.split("-")
+    offset = 3 if identifier.startswith("BKS-") else 2
+    words = parts[offset:] or parts[-1:]
+    return _cell(" ".join(words).capitalize())
+
+
+def _spec_refs(identifiers: list[str], local: set[str]) -> str:
+    return ", ".join(
+        f"[`{item}`](#{item.lower()})" if item in local else f"`{_cell(item)}`"
+        for item in identifiers
+    )
+
+
+def _owner_title(owner: str) -> str:
+    return {
+        "unit.frontend": "Frontend unit",
+        "unit.backend": "Backend unit",
+        "unit.ir": "IR unit",
+        "unit.shared": "Shared unit",
+        "unit.legacy": "Legacy unit",
+        "native.legacy": "Legacy native",
+        "integration.source": "Source integration",
+        "integration.forge": "Forge native",
+        "integration.backend.solidcraft": "SolidCraft native",
+    }.get(owner, _cell(owner))
+
+
+def _verification_summary(identifier: str, observed: dict[str, Any] | None) -> str:
+    """Summarize observed cases only; a declared marker is not a pass."""
+    if observed is None:
+        return "Mapping unavailable"
+    tests = [
+        test for test in observed.get("tests", []) if identifier in test["verifies"]
+    ]
+    if not tests:
+        return "Unmapped"
+    counts: dict[str, int] = {}
+    for test in tests:
+        if not test["cases"]:
+            counts["not collected"] = counts.get("not collected", 0) + 1
+        for case in test["cases"]:
+            status = case["status"]
+            counts[status] = counts.get(status, 0) + 1
+    return ", ".join(
+        f"{count} {_cell(status)}" for status, count in sorted(counts.items())
     )
 
 

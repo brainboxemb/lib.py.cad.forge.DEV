@@ -17,6 +17,20 @@ enableRobotsTXT = false
   [params.navbar]
     displayTitle = true
     displayLogo = false
+    width = "wide"
+  [params.theme]
+    default = "light"
+    displayToggle = true
+  [params.page]
+    width = "wide"
+    displayPagination = false
+  [params.footer]
+    width = "wide"
+    displayCopyright = false
+    displayPoweredBy = false
+  [params.highlight.copy]
+    enable = true
+    display = "always"
 
 [[menu.main]]
   name = "Stable"

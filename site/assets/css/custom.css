@@ -1,6 +1,79 @@
-/* Forge evidence uses the native Hextra documentation shell. */
-.content { line-height: 1.6; }
-.content table { font-variant-numeric: tabular-nums; }
-.content pre { font-size: .83rem; }
-.content td { overflow-wrap: anywhere; }
-.content blockquote { border-radius: .35rem; padding: .6rem 1rem; }
+/* Shared SCPF documentation palette; reference: production Forge site
+ * assets/css/custom.css and config/_default/params.toml, Change 0188.
+ * Hextra owns the shell; do not copy catalog-specific presentation.
+ */
+:root {
+  --cad-ink: #182235;
+  --cad-muted: #526279;
+  --cad-line: #dbe3ef;
+  --cad-line-strong: #c4cfdd;
+  --cad-accent: #195eb8;
+  --cad-accent-strong: #0f4f96;
+  --cad-card: #fff;
+  --cad-soft: #eef5ff;
+  --cad-soft-2: #f6f9fd;
+  --cad-font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --cad-font-mono: Consolas, "Courier New", monospace;
+}
+html.dark {
+  --cad-ink: #e6eef9;
+  --cad-muted: #b0bfd3;
+  --cad-line: #29384d;
+  --cad-line-strong: #47617e;
+  --cad-accent: #9ac8ff;
+  --cad-accent-strong: #b8d9ff;
+  --cad-card: #101827;
+  --cad-soft: #173653;
+  --cad-soft-2: #111a28;
+}
+html, body, button, input, select, textarea, summary {
+  font-family: var(--cad-font-sans) !important;
+}
+code, pre, kbd, samp { font-family: var(--cad-font-mono) !important; }
+html:not(.dark) body { background: #f6f8fb; }
+html:not(.dark) .hextra-nav-container-blur {
+  background: #fff !important;
+  backdrop-filter: none !important;
+}
+.hextra-nav-container { border-bottom: 1px solid var(--cad-line); }
+.content { color: var(--cad-ink); font-size: .96rem; line-height: 1.56; }
+.content h1, .content h2, .content h3, .content h4 {
+  color: var(--cad-ink); font-weight: 600; letter-spacing: 0;
+}
+.content h2 { font-size: 1.6rem; }
+.content h3 { font-size: 1.18rem; }
+.content h4 { font-size: 1rem; }
+.content a { color: var(--cad-accent); text-underline-offset: .15em; }
+.content pre { font-size: .82rem; line-height: 1.5; border-radius: 8px; }
+.content code { font-size: .9em; }
+.content table { font-size: .89rem; font-variant-numeric: tabular-nums; }
+.content table th { background: var(--cad-soft); color: var(--cad-ink); }
+.content table td { overflow-wrap: anywhere; vertical-align: top; }
+.content table th, .content table td { border-color: var(--cad-line); }
+.content blockquote {
+  border: 1px solid var(--cad-line); background: var(--cad-soft-2);
+  padding: .7rem 1rem; border-radius: 8px;
+}
+.forge-details {
+  margin: .8rem 0 1.5rem;
+  padding: .65rem .95rem;
+  border: 1px solid var(--cad-line);
+  border-radius: 9px;
+  background: var(--cad-card);
+}
+.forge-details > summary {
+  color: var(--cad-accent-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+.forge-details > summary:focus-visible {
+  outline: 2px solid var(--cad-accent); outline-offset: 4px;
+}
+.forge-details[open] > summary {
+  padding-bottom: .65rem; border-bottom: 1px solid var(--cad-line);
+}
+.forge-details-body { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .content h2 { font-size: 1.35rem; }
+  .forge-details { padding: .6rem .75rem; }
+}

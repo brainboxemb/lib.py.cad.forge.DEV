@@ -36,6 +36,13 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert f"/blob/{SOURCE}/tests/test_shell.py#L12" in page
     assert f"/blob/{BUILD}/{STEP}/tests/backend.xml" in page
     assert "Evidence: **Unmapped**." in page
+    assert "2 verification obligations" in page
+    assert "### Shell {#ver-shell}" in page
+    assert "| [Shell](#ver-shell) | Forge native | 1 passed |" in page
+    assert "| [Unmapped](#ver-unmapped) | Forge native | Unmapped |" in page
+    assert '{{< forge-details "Technical details and test evidence" >}}' in page
+    assert '{{< forge-details "Complete API contract" >}}' in page
+    assert "[`BKS-SC-SHELL`](#bks-sc-shell)" in page
     matrix = (tmp_path / "specifications/verification-matrix/index.md").read_text(
         encoding="utf-8"
     )
