@@ -1,0 +1,49 @@
+# Change 0190 — DHF and working notes
+
+Maintainer direction 2026-12-05: split docs into a controlled Design
+History File and non-normative notes. Numbered changes belong to DHF.
+The public API remains canonical at root api/; do not duplicate it in DHF.
+Use one task-oriented entry point and explicitly distinguish approved
+current documents, historical evidence, proposals and planning.
+
+## Scope and design impact
+
+- Move existing requirements, architecture, approved design, risks,
+  functional/backend specifications, verification criteria, numbered
+  changes and accepted history into docs/dhf/. Preserve all identifiers,
+  content and evidence. Separate historical designs from the current
+  authoritative architecture. Do not silently approve proposed designs.
+- Move current planning, handoff, research, proposed work and archived
+  notes into docs/notes/. Live plan/issue priorities coordinate work;
+  they cannot override accepted product contracts.
+- Update repository links, agent entry instructions, contract loaders,
+  qualification, archive index, Pages freshness checks and path-based
+  workflow filters. Generated evidence paths (build/step.../docs) and
+  public URLs remain unchanged. Reject simultaneous old/new source trees
+  instead of merging duplicate authorities. Read the original layout
+  for frozen historical snapshots.
+- Preserve root api/, src/, tests/, examples/ and accepted snapshots.
+  Root design-log and authoring guide are handled at the coordinated
+  modeling boundary; this slice starts with the existing docs tree.
+- Do not claim regulatory compliance from the DHF name. No new CAD
+  feature, specification schema, requirements, or verification gate.
+
+## Ordered checkpoints
+
+1. Inventory all active files, classify by status and responsibility;
+   move every existing docs file exactly once. Preserve all numbered
+   records as history, not current instructions.
+2. Update the active readme, AGENTS.md and internal links. Add a concise
+   documentation map and explicit current authority for each subject.
+3. Adapt code paths with historical compatibility; preserve normalized
+   semantic content, IDs and API output, changing only source paths.
+   Verify both layouts and duplicate authority rejection.
+4. Qualify static/unit/tools/docs and full primary at the next modeling
+   acceptance; inspect Pages and legacy archives without rewriting them.
+5. Current test delivery #454 and Pages #456 use pre-migration paths.
+   Hold integration until they are accepted or explicitly coordinated.
+   Refresh all new change files and shared edits against the actual dev
+   head. Do not replace an archived S94 source or lose pending work.
+
+The separate Pages presentation change is 0188. This change is about
+canonical source ownership, not a second website or a new roadmap.
