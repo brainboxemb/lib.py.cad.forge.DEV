@@ -41,7 +41,7 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert "| [Measure the resulting body](#ver-shell) | Forge native | 1 passed |" in page
     assert '{{< forge-status "ok" "1 passed" >}}' in page
     assert '{{< forge-status "unknown" "Unmapped" >}}' in page
-    assert not page.startswith("# Shell")
+    assert "\n# Shell\n" not in page
     assert "| [Unmapped](#ver-unmapped) | Forge native | Unmapped |" in page
     assert '{{< forge-details "Technical details and test evidence" >}}' in page
     assert '{{< forge-details "Complete API contract" >}}' in page
