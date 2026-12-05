@@ -10,6 +10,21 @@ The normative modeling API lives in each snapshot's api/modeling/ category tree.
 
 Do not pick a second website system solely to extract API data. Render Markdown for later Hugo/Hextra presentation, following shared site conventions. Generated output belongs in build evidence, not manually edited source.
 
+## Documentation source ownership
+
+The controlled product documents live in docs/dhf/ and the public API at
+root api/. See [DHF document control](../README.md). Working notes and
+proposals under docs/notes/ are not publication inputs. Generated
+build/<step>/docs output is evidence, not an authored contract.
+
+The reader-facing presentation uses the existing Hugo/Hextra site, keeping
+API, cheatsheet, specifications and verification routes distinct. A readable
+family page combines expected behavior, canonical API usage, backend
+realization and observed verification; the detailed IDs and evidence remain
+available without making them the main reading experience. Source paths and
+historical evidence must remain revision-bound. Change 0188 owns the visual
+redesign; live publication uses the reviewed trusted renderer.
+
 ## Ownership and linkage
 
 | Data | Authoritative source |

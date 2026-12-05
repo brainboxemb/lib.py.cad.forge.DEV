@@ -3,18 +3,18 @@
 The functional specification is leading. Existing public API YAML remains the
 canonical source for actual signatures, types, defaults and usage, automatically
 included in the combined family reading view. Do not duplicate those definitions
-in verification files. See [the design](test-traceability.md).
+in verification files. See [the architecture](../architecture/traceability.md).
 
 ## Author in this order
 
 1. Read the accepted change and existing public contract; choose or refine a
-   functional SPEC ID in docs/specifications/<category>/<family>.yml.
+   functional SPEC ID in docs/dhf/specifications/<category>/<family>.yml.
    Link canonical API IDs in the family api list, optionally existing REQ IDs
    in each clause refines list.
 2. Describe backend-specific implementation behavior in
-   docs/specifications/backends/<backend>/<family>.yml. A BKS realizes one or
+   docs/dhf/specifications/backends/<backend>/<family>.yml. A BKS realizes one or
    more SPEC clauses; keep backend-dependent behavior out of common clauses.
-3. Author verification criteria in docs/verification/<category>/<family>.yml.
+3. Author verification criteria in docs/dhf/verification/<category>/<family>.yml.
    A VER verifies SPEC/API/BKS identities and declares the owner, method and
    independent acceptance criteria. One broad geometric result does not prove
    unrelated face identities or command parameters.
@@ -77,5 +77,5 @@ existing API Reference and cheatsheet retain their own routes. The matrix
 summarizes VER targets, linked logical-test counts and observed case states;
 the family details list stable TEST IDs, exact pytest node IDs and source/JUnit
 links. Historical steps without these artifacts show no fabricated mappings.
-The trusted main renderer must be updated through reviewed infrastructure-only
-PR #393; see [publication boundary](specification-pages-publication.md).
+Trusted renderer changes follow normal reviewed infrastructure delivery; see
+[historical publication boundary](../history/design/specification-pages-publication.md).
