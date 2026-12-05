@@ -1,6 +1,6 @@
 # Forge DEV plan
 
-This is the authoritative current development plan on dev. For an explicitly
+This is the authoritative execution-order plan on dev, not a normative product contract. For an explicitly
 selected experimental track, consult that track's plan and handoff instead.
 Main is a stable release snapshot, not an independently maintained live plan.
 Inspect live GitHub issues, PRs and accepted evidence before acting.
@@ -43,7 +43,7 @@ datum coverage, not the Center Coupler blocker. #344 is superseded, not a future
 
 Maintainer direction 2026-12-04: do not let an unresolved investigation
 block unrelated modeling if a verified consumer workaround exists. Park
-#403 with exact diagnostic evidence in [Change 0141](changes/0141-asymmetric-edge-mirror.md).
+#403 with exact diagnostic evidence in [Change 0141](../dhf/changes/0141-asymmetric-edge-mirror.md).
 No S91 implementation was accepted; S92 was based on snapshot/step0090.
 Archive policy explicitly recognizes parked S91 (Change 0147 / #421);
 S92 is now archived without a fabricated S91 tag. Leave #403 open for a future solver update
@@ -65,7 +65,7 @@ is `8d2c2286088666e0aae9e5f70ebec8af024960ec`, source
 Full PR qualification: 1181 unit, 68 integration and 425 native passes;
 442 native collected, 17 omitted including 14 retired. The consolidated
 132 TEST identities and 307 concrete verification links are preserved.
-S95 parity audit is next. The [live consumer blocker register](design/consumer-blockers.md)
+S95 parity audit is next. The [live consumer blocker register](planning/consumer-blockers.md)
 separates confirmed upstream failures, parity gaps, accepted Forge capabilities
 and catalog-only qualification. #210, #435, #436, #440 and #349 are concrete
 consumer concerns, not implicit approval of implementation. #294 remains open
@@ -84,11 +84,11 @@ syntax; adjust the decomposition after reviewing the pinned production API.
 
 ## External CAD architecture research (non-blocking)
 
-Maintainer request 2026-12-04: [#418](https://github.com/brainboxemb/lib.py.cad.forge.DEV/issues/418) tracks the [PythonSCAD/build123d architecture review and improvement proposal](design/external-cad-architecture-review.md). Retain the current modeling sequence; revisit IR/backend boundaries, topology/provenance, dependency analysis, safe operation planning, modularity and measured reuse/caching at relevant milestones or concrete consumer/performance triggers. This research is not an approved implementation step or a delivery gate. Coordinate any independent geometry verification with #374 and obtain approval for separately scoped architectural changes.
+Maintainer request 2026-12-04: [#418](https://github.com/brainboxemb/lib.py.cad.forge.DEV/issues/418) tracks the [PythonSCAD/build123d architecture review and improvement proposal](research/external-cad-architecture-review.md). Retain the current modeling sequence; revisit IR/backend boundaries, topology/provenance, dependency analysis, safe operation planning, modularity and measured reuse/caching at relevant milestones or concrete consumer/performance triggers. This research is not an approved implementation step or a delivery gate. Coordinate any independent geometry verification with #374 and obtain approval for separately scoped architectural changes.
 
 ## Parallel test infrastructure (independent of modeling step order)
 
-Maintainer-approved 2026-12-04: [#374](https://github.com/brainboxemb/lib.py.cad.forge.DEV/issues/374) tracks T01–T10 in a separate continuing chat. See [the program](design/test-infrastructure-program.md) for ownership, integration boundaries, the measured baseline and incremental enforcement. Modeling continues on the existing step roadmap; the test track does not allocate modeling step numbers or require wholesale legacy migration. Both deliver to dev using short-lived PRs and existing qualification rules.
+Maintainer-approved 2026-12-04: [#374](https://github.com/brainboxemb/lib.py.cad.forge.DEV/issues/374) tracks T01–T10 in a separate continuing chat. See [the program](planning/test-infrastructure-program.md) for ownership, integration boundaries, the measured baseline and incremental enforcement. Modeling continues on the existing step roadmap; the test track does not allocate modeling step numbers or require wholesale legacy migration. Both deliver to dev using short-lived PRs and existing qualification rules.
 
 ## Backlog and open requirements
 
@@ -116,6 +116,6 @@ is covered in Forge. Specific new public contracts remain subject to design appr
 | Forge-owned knowledge / authoring | #339 |
 | Licensing | #359 |
 
-The [former main roadmap](plan-history-20261204.md) retains all prior
+The [former main roadmap](archive/plan-history-20261204.md) retains all prior
 reservations and detailed qualification history. Those reservations are
 historical; use the current execution order above and current issues.

@@ -8,7 +8,7 @@ consumer independently qualifies the replacement. Keep these events distinct.
 
 Baseline: accepted S94 source `20199281e7d68dc9833647116fd748861955ae89`,
 SolidCraft 0.54.1. Production reference `538faa7e999b5b40c111d1a7c105bbceb15c7ce5`.
-See [S92 method inventory](production-parity-inventory-s92.md) for historical
+See [S92 method inventory](../research/production-parity-inventory-s92.md) for historical
 coverage. Here F# means an issue in Forge DEV; C# means an issue or PR in
 [the CAD catalog](https://github.com/brainboxemb/2026-011-02.cad.solidcraft).
 Priority is a proposed work order, not a reservation of step numbers.
