@@ -92,6 +92,8 @@ def test_replaces_only_agent_subtree(checkout):
     assert baseline["relationship"] == "historical-only"
     assert baseline["source_sha"] == "a" * 40
     assert baseline["context_source_sha"] == source
+    root = json.loads(_git(origin, "show", f"{commit}:agent/index.json"))
+    assert root["qualification"]["published_test_record"] == baseline["test_record"]
     assert "Published baseline evidence" in _git(
         origin, "show", f"{commit}:agent/index.md"
     )
@@ -136,3 +138,17 @@ def test_rejects_target_race(checkout, monkeypatch):
 
 def _git(repo: Path, *args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+
+def test_unavailable_baseline_has_no_direct_locator(checkout):
+    origin, seed, repo, source, _ = checkout
+    (seed / "step0100/tests/verification.json").unlink()
+    _git(seed, "add", "-A")
+    _git(seed, "commit", "-m", "incomplete baseline")
+    _git(seed, "push", "origin", "build/dev")
+    commit = publish_agent.publish_agent(repo, source)
+    root = json.loads(_git(origin, "show", f"{commit}:agent/index.json"))
+    baseline = json.loads(_git(origin, "show", f"{commit}:agent/evidence/index.json"))
+    assert baseline["status"] == "unavailable"
+    assert "published_test_record" not in root["qualification"]
+    assert root["qualification"]["published_baseline"] == "evidence/index.json"

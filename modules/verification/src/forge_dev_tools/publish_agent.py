@@ -58,12 +58,14 @@ def publish_agent(repo: Path, source: str) -> str:
 
 def _add_baseline(repo: Path, output: Path, parent: str, source: str) -> None:
     paths = set(_git(repo, "ls-tree", "-r", "--name-only", parent).splitlines())
-    write_baseline(
+    baseline = write_baseline(
         output, paths, lambda path: _git(repo, "show", f"{parent}:{path}"), source
     )
     target = output / "index.json"
     index = json.loads(target.read_text())
     index["qualification"]["published_baseline"] = "evidence/index.json"
+    if baseline["status"] == "available":
+        index["qualification"]["published_test_record"] = baseline["test_record"]
     target.write_text(
         json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
@@ -73,6 +75,12 @@ def _add_baseline(repo: Path, output: Path, parent: str, source: str) -> None:
             "\n[Published baseline evidence](evidence/index.json) — "
             "compare source identities before interpreting results.\n"
         )
+        if baseline["status"] == "available":
+            stream.write(
+                "\nKnown observed TEST-ID: `evidence/tests/<TEST-ID lowercase>.json`. "
+                "Native results may link the retained primary runtime; compare "
+                "source identities before treating any result as current.\n"
+            )
 
 
 def _prepare_commit(repo: Path, work: Path, parent: str, source: str) -> str:

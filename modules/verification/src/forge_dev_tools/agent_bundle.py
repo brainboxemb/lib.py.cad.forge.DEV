@@ -148,7 +148,7 @@ def render_bundle(
                 "For a known feature or test, jump to its record when appropriate.",
                 "An overview includes all mapped test IDs; follow details_record for full criteria.",
                 "Read only the relevant test module when more detail is needed.",
-                "Known TEST IDs use tests/ids/<first segment after TEST->.json in lowercase.",
+                "Known TEST IDs for source declarations use tests/ids/<first segment after TEST->.json in lowercase.",
                 "Known source modules use tests/modules/<repository path without .py>.json.",
                 "Static declarations and assertions are not observed test outcomes.",
                 "Unmapped tests and indirect dependencies require source inspection.",

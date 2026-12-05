@@ -106,6 +106,9 @@ def write_baseline(
 ) -> dict[str, Any]:
     """Project formal cases into direct ID records and compact discovery indexes."""
     index, verification = published_baseline(paths, read, source)
+    runtime = _observed_runtime(index, verification, paths, read)
+    if runtime is not None:
+        index["native_runtime"] = runtime
     directory = output / "evidence"
     directory.mkdir()
     groups: dict[str, dict[str, Any]] = defaultdict(dict)
@@ -129,6 +132,11 @@ def write_baseline(
                 "source_sha": index["source_sha"],
                 "step": index["step"],
                 "path_base": index["path_base"],
+                **(
+                    {"native_runtime": runtime}
+                    if runtime is not None and any(c.get("native") is True for c in cases)
+                    else {}
+                ),
                 "test": {**record, "cases": cases},
             },
         )
@@ -151,6 +159,28 @@ def write_baseline(
         index["logical_prefixes"][prefix] = relative
     _write(directory / "index.json", index)
     return index
+
+
+def _observed_runtime(
+    index: dict[str, Any],
+    verification: dict[str, Any],
+    paths: set[str],
+    read: Callable[[str], str],
+) -> str | None:
+    """Link the retained primary runtime only when the observed inventory agrees."""
+    if index["status"] != "available":
+        return None
+    observed = verification.get("runtime")
+    if not isinstance(observed, dict) or not observed:
+        return None
+    target = _retained(index["step"], "runtime.json", paths)
+    if target is None:
+        return None
+    try:
+        retained = json.loads(read(target))
+    except (ValueError, KeyError):
+        return None
+    return target if retained == observed else None
 
 
 def _case(case: dict[str, Any], step: str, paths: set[str]) -> dict[str, Any]:
