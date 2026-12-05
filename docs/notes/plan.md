@@ -23,8 +23,8 @@ Inspect live GitHub issues, PRs and accepted evidence before acting.
 | S92 | Positioned and rotated sketch frames (#291, #297) | Accepted #416 + archive repair #422, 6430d952; full 47400418399 and permanent 47400891665 passed; snapshot/step0092 exact tree verified. Public reusable plane/mirror contract remains #297 for review. |
 | S93 | Component material and appearance (#314) | Accepted #434 at `3f3ba428`; permanent qualification 47446822978; immutable `snapshot/step0093` |
 | S94 | Generated face and edge references (#317, #294, #302, #349) | Accepted #443 at `20199281`, including test consolidation #442; permanent qualification 47452535471; immutable `snapshot/step0094`. Bounded named-operand join edge selection; actual MFT consumer and remaining face/datum cases stay separate. |
-| S95 | Production API parity audit (#423); first bounded detached multi-profile cut repair (#440) | Candidate #457: S94-focused native and nine unit proofs passed; full combined S95 acceptance pending. Other consumer issues and S96–S101 ordering unchanged. |
-| S96 | Forge-owned modeling skills and API knowledge bundle (#339) | Versioned validated knowledge |
+| S95 | Production API parity audit (#423); first bounded detached multi-profile cut repair (#440) | Accepted #457 at `1597f3dd`, permanent qualification/archive 47510112745, immutable `snapshot/step0095`. See [S95 parity inventory](research/production-parity-inventory-s95.md). Actual four-bay consumer and broader gaps remain open. |
+| S96 | Forge-owned modeling skills and API knowledge bundle (#339) | Change 0191 / design PR #459: versioned skill and digest manifest, existing projections and signature correction. Implementation subject to design approval. |
 | S97 | Assembly ownership, semantic attachments and native joints (#412) | Restore production parity incrementally; existing Component/Occurrence is the foundation |
 | S98 | Sheet-metal rules, sheet base and contour flange (#413) | Proposed next parity slice; open sketch chains and native sheet history |
 | S99 | Sheet-metal fold, edge flange, hem, path flange and perforation (#413) | Proposed subdivision, native saved edits and semantic selection |
@@ -65,11 +65,23 @@ is `8d2c2286088666e0aae9e5f70ebec8af024960ec`, source
 Full PR qualification: 1181 unit, 68 integration and 425 native passes;
 442 native collected, 17 omitted including 14 retired. The consolidated
 132 TEST identities and 307 concrete verification links are preserved.
-S95 parity audit is next. The [live consumer blocker register](planning/consumer-blockers.md)
-separates confirmed upstream failures, parity gaps, accepted Forge capabilities
-and catalog-only qualification. #210, #435, #436, #440 and #349 are concrete
-consumer concerns, not implicit approval of implementation. #294 remains open
-for actual MFT consumer qualification; #302 retains its separate scope.
+S95 accepted and archived: #457 source
+`1597f3dd5772375eb880a06a366954407173b295`, permanent evidence
+`3bdad53da2197306c249fa8c14e140738ff33bec`, snapshot
+`e1bbe82b149fbd12642b14310c8f9b467c1f70e1` with exact source tree.
+Permanent qualification 47510112745 passed 1216 unit, 68 integration,
+432 primary native (449 collected, 17 omitted) and 228 tooling tests.
+The #454 test payload is merged; all 431 previously selected native IDs
+and 203 TEST rows retained. Accepted evidence has 206 TEST identities,
+479 passing concrete case links, clean source and primary native scope.
+The [S95 parity inventory](research/production-parity-inventory-s95.md)
+reconciles the S92 audit and the [live consumer blocker register](planning/consumer-blockers.md).
+#440 is qualified at Forge level for its bounded detached-cut contract;
+actual four-bay consumer acceptance remains open. #210, #435, #436 and #349
+are confirmed upstream blockers; #450 native taper remains a requested
+parity extension. #294 remains open for actual MFT consumer qualification;
+#302 retains its separate scope. S96 design proposal #459 requires review;
+S97–S101 ordering unchanged.
 
 DEV S90 already supports nested Component/@component, linked occurrences,
 explicit placement/move/rotate, child feature references and configuration.

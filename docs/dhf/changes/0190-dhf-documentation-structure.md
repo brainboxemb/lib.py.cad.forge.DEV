@@ -59,3 +59,13 @@ approved path/authority corrections. Requalify all cheap layers and Pages;
 full primary at the coordinated integration. Preserve all accepted S95 API,
 CAD source and tests exactly. Coordinate the optional Configuration reader
 metadata and renderer edits in #456 after its preview is reviewed.
+
+## Project guide routing
+
+The S95 audit found one remaining live path consumer: the Pages project
+navigation used legacy requirements/architecture/risk/plan paths. Preserve
+those public routes, resolve current DHF sources at their exact revision and
+link repository-relative references back to their controlled source. The
+existing Development plan route remains available but links to the current
+non-normative plan rather than publishing its working prose. Legacy snapshots
+retain their original rendering behavior. Reject simultaneous old/new sources.

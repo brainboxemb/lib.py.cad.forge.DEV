@@ -1,6 +1,7 @@
 """Generate reader-oriented Markdown from immutable source and evidence."""
 
 import json
+import posixpath
 import re
 from pathlib import Path
 from typing import Any
@@ -188,16 +189,36 @@ class SiteGenerator:
         lines.extend(["", "## Project documentation", ""])
         if head:
             for name in ("requirements", "architecture", "design-impact", "plan"):
-                path = f"docs/{name}.md"
                 revision = (
                     self._source.revision("refs/remotes/origin/dev")
                     if name == "plan"
                     else head
                 )
-                if revision and path in self._source.files(revision):
+                if not revision:
+                    continue
+                files = set(self._source.files(revision))
+                path = _project_document(name, files)
+                if path is None:
+                    continue
+                title = name.replace("-", " ").title()
+                if path.startswith("docs/notes/"):
+                    # Retain the public navigation without publishing working notes.
+                    text = (
+                        "The development plan is a live, non-normative work record. "
+                        "It coordinates work order; it is not an accepted contract.\n\n"
+                        f"[Open current working plan]({self._link(revision, path)})"
+                    )
+                    title = "Development plan"
+                else:
                     text = self._source.read(revision, path)
-                    _page(folder / "guide" / name / "index.md", name.title(), text)
-                    lines.append(f"- [{name.title()}](guide/{name}/)")
+                    if path.startswith("docs/dhf/"):
+                        text = self._project_document_links(text, revision, path, files)
+                        text = (
+                            f"[Controlled source]({self._link(revision, path)})\n\n"
+                            + text
+                        )
+                _page(folder / "guide" / name / "index.md", title, text)
+                lines.append(f"- [{title}](guide/{name}/)")
         _page(
             folder / "_index.md",
             "Stable" if lane == "main" else "Development",
@@ -677,8 +698,41 @@ class SiteGenerator:
             return revision
         return None
 
+    def _project_document_links(
+        self, text: str, revision: str, path: str, files: set[str]
+    ) -> str:
+        """Resolve existing repository-relative links at the exact source revision."""
+        def link(match: re.Match[str]) -> str:
+            target, anchor = match.group(1), match.group(2) or ""
+            if ":" in target or target.startswith("/"):
+                return match.group(0)
+            resolved = posixpath.normpath(
+                posixpath.join(posixpath.dirname(path), target)
+            )
+            if resolved not in files:
+                return match.group(0)
+            return f"]({self._link(revision, resolved)}{anchor})"
+
+        return re.sub(r"\]\(([^)#\s]+)(#[^)]*)?\)", link, text)
+
     def _link(self, revision: str, path: str) -> str:
         return f"{self._repo}/{revision}/{quote(path, safe='/')}"
+
+
+def _project_document(name: str, files: set[str]) -> str | None:
+    """Find a controlled source or the explicit non-normative plan entry."""
+    modern = {
+        "requirements": "docs/dhf/requirements/README.md",
+        "architecture": "docs/dhf/architecture/README.md",
+        "design-impact": "docs/dhf/risks/design-impact.md",
+        "plan": "docs/notes/plan.md",
+    }[name]
+    legacy = f"docs/{name}.md"
+    if modern in files and legacy in files:
+        raise ValueError(f"Mixed DHF and legacy project document: {name}")
+    if modern in files:
+        return modern
+    return legacy if legacy in files else None
 
 
 def _source_prefix(step: str, files: set[str]) -> str:

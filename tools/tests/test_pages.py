@@ -508,3 +508,53 @@ def test_accepted_root_history_and_current_plan(tmp_path: Path) -> None:
         page = (lane / "guide/plan/index.md").read_text()
         assert "current development plan" in page
         assert "old plan" not in page
+
+def test_dhf_project_guides_link_controlled_sources_without_publishing_notes(
+    tmp_path: Path,
+) -> None:
+    def git(*args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-C", str(tmp_path), *args], text=True
+        ).strip()
+
+    git("init", "-b", "dev")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.invalid")
+    (tmp_path / "step.txt").write_text("step0095\n")
+    for path, content in (
+        ("docs/dhf/requirements/README.md", "Current requirements."),
+        (
+            "docs/dhf/architecture/README.md",
+            "Current architecture. [Requirements](../requirements/README.md)",
+        ),
+        ("docs/dhf/risks/design-impact.md", "Controlled risk."),
+        ("docs/notes/plan.md", "Private working prose."),
+        ("docs/notes/research/draft.md", "Unapproved research."),
+    ):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content)
+    git("add", ".")
+    git("commit", "-m", "DHF sources")
+    head = git("rev-parse", "HEAD")
+    git("update-ref", "refs/remotes/origin/dev", head)
+    git("update-ref", "refs/remotes/origin/main", head)
+    output = tmp_path / "site"
+    SiteGenerator(GitSource(tmp_path), "owner/repo").generate(output)
+    for lane in (output, output / "dev"):
+        page = (lane / "guide/plan/index.md").read_text()
+        assert "Private working prose." not in page
+        assert "non-normative work record" in page
+        assert f"/blob/{head}/docs/notes/plan.md" in page
+        architecture = (lane / "guide/architecture/index.md").read_text()
+        assert "Current architecture." in architecture
+        assert f"/blob/{head}/docs/dhf/requirements/README.md" in architecture
+        assert "Current requirements." in (
+            lane / "guide/requirements/index.md"
+        ).read_text()
+        assert "Controlled risk." in (
+            lane / "guide/design-impact/index.md"
+        ).read_text()
+        assert "Unapproved research." not in "\n".join(
+            item.read_text() for item in lane.glob("guide/*/index.md")
+        )
