@@ -244,7 +244,9 @@ def test_candidate_preview_uses_only_exact_evidence(tmp_path: Path) -> None:
     assert "| passed |" not in rendered
     assert "no executed test evidence" in rendered
     assert "actions/runs/123" not in (stale / "_index.md").read_text(encoding="utf-8")
-    assert not (stale / "specifications/features/configuration/preview-medium.png").exists()
+    assert not (
+        stale / "specifications/features/configuration/preview-medium.png"
+    ).exists()
 
 
 def test_shell_and_hole_pages_use_existing_api_and_geometry(tmp_path: Path) -> None:
