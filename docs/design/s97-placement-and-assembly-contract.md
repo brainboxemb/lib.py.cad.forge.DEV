@@ -9,9 +9,11 @@ behavior. The currently qualified API reference remains authoritative.
 
 - Position or align geometry without a mechanical connection: `at`, `move`,
   `rotate`, `align`, or `on`.
-- Connect independently movable occurrences with a persistent native
-  mechanical relationship: `attach`. Default to rigid; explicitly select
-  revolute for a hinge. No automatic joint from alignment or grouping.
+- Mate two reference frames with `attach`. For a Shape this is the existing
+  geometric positioning operation; it never fuses bodies or creates a joint.
+  For independently movable component occurrences, `attach` additionally
+  declares a persistent native mechanical joint (rigid by default; explicitly
+  select revolute for a hinge). No joint from alignment or grouping.
 - Combine physical material: Shape Boolean operators. A Boolean **join**
   and a mechanical **joint** are different operations.
 
@@ -24,7 +26,7 @@ behavior. The currently qualified API reference remains authoritative.
 | `rotate` | Rotate body | Rotate instance | Rotate instance | Rotate group | No |
 | `align` | Align datums; return positioned Shape | Align instance datums | Align instance datums | Align an exposed group datum | No |
 | `on` | Place local bottom on a target datum | Proposed same placement convenience | Proposed same placement convenience | Proposed if an explicit bottom datum exists | No |
-| `attach` | Not a joint endpoint; migrate old geometric attach to alignment | Create native joint on actual occurrence | Create native joint on actual occurrence | Resolve named assembly datum to an actual member occurrence; no implicit joint to a browser folder | Yes |
+| `attach` | Full-frame geometric positioning; return Shape, no joint | Mate and create native joint on actual occurrence | Mate and create native joint on actual occurrence | Resolve named assembly datum to an actual member occurrence; no implicit joint to a browser folder | Occurrences only |
 | `copy` | Independent geometry copy | Linked occurrence | Linked occurrence | Proposed linked subassembly instance; relationship remapping needs proof | No implicit external joint |
 | Boolean `+`, `-`, `&` | Material/feature operations | Not a material Boolean | Not a material Boolean | Not a material Boolean | No |
 
@@ -42,13 +44,13 @@ target object that owns the datum.
 
 | Receiver → target | Shape | Component / Occurrence | Assembly / subassembly occurrence |
 | --- | --- | --- | --- |
-| Shape | Align: yes; attach: no | Align: via an explicit accessible datum; attach: no | Align: via an explicit exposed datum; attach: no |
+| Shape | Align: yes; attach: geometric, no joint | Align/attach geometrically via accessible datum (proposed) | Align/attach geometrically via exposed datum (proposed) |
 | Component / Occurrence | Align: via an explicit accessible datum; attach: no (no occurrence endpoint) | Align: yes; attach: yes | Align: exposed datum; attach: exposed datum resolving to member occurrence |
 | Assembly / subassembly occurrence | Align: exposed datum; attach: no (no occurrence endpoint) | Align: exposed datum; attach: actual member occurrence | Align: exposed datums; attach: actual member occurrences at both ends |
 
 “Yes” is the intended public contract, not blanket support for every
 combination of geometry, transform, cross-owner scope or backend. Require
-explicit unambiguous owner paths and compatible reference frames. An attachment
+explicit unambiguous owner paths and compatible reference frames. A mechanical attachment
 must have two actual independently movable native occurrences in a valid
 assembly relationship scope; reject self-joints, stale/ambiguous references and
 unsupported scopes instead of choosing a member or grounding the group.
@@ -101,14 +103,24 @@ contract. No implicit public Placement constructor; retain existing
 | attach | Full-frame geometric positioning only; no joint | Not exposed | Not exposed |
 | nested ownership | Geometry belongs to current scope | Existing nested components and linked occurrences | Separate public Assembly not exposed |
 
-The existing Shape.attach contract must be migrated deliberately. Preserve both
-geometric modes: plane-only alignment retains tangential coordinates and
-orientation; full-frame geometric alignment mates points and opposed normals
-and may rotate. The exact spelling for selecting full-frame alignment remains
-a design decision. Do not silently change the current two-argument align
-behavior, introduce a hidden joint on Shape, or remove the ability to align
-cutters. Supply a migration example and diagnostics for legacy Shape.attach.
-Old immutable snapshots retain their published API.
+Preserve the existing Shape.attach contract. It positions and orients a shape;
+the Boolean operator determines the material relationship independently:
+
+```python
+from forge import Box, Cylinder
+
+box = Box(60, 40, 10)
+cyl = Cylinder(d=8, h=20)
+model = box + cyl.attach(box.right, cyl.bottom)
+```
+
+Plus joins material, minus subtracts a positioned cutter, and ampersand takes
+an intersection. None of these Shape operations creates a mechanical joint.
+Without a Boolean, placement does not fuse shapes. Preserve plane-only align,
+which retains tangential coordinates and orientation. For occurrences, align
+must not create a joint, whereas attach creates an explicit mechanical
+relationship. Do not remove Shape.attach or silently treat a raw Shape or
+assembly folder as a joint endpoint.
 
 ## Qualification plan
 
@@ -119,8 +131,8 @@ assembly.py) with the accepted DEV baseline. Reuse existing occurrence
 ownership, transforms and runtime native joint.create/joint.origin/
 joint.as_built sequences, without a new solver or public Placement.
 
-1. Establish exact receiver and reference semantics, the two alignment modes,
-   ownership and compatibility migration; test valid and invalid matrix cells
+1. Preserve existing Shape placement and Boolean behavior. Establish receiver
+   and reference semantics and ownership; test valid and invalid matrix cells
    at the cheapest reliable layer. No native joints for geometric operations.
 2. Qualify nested assembly authoring, exported member datums, group movement,
    linked copies and exact occurrence paths without accidental grounding.
