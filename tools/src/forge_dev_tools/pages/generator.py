@@ -932,7 +932,7 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             )
         for item in verifications:
             identifier = item["id"]
-            title = _spec_title(identifier)
+            title = _spec_title(item)
             outcome = _verification_summary(identifier, observed)
             lines.append(
                 f"| [{title}](#{identifier.lower()}) | "
@@ -945,9 +945,9 @@ def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
             family_links.setdefault(identifier, []).append((key, family["title"]))
             lines.extend(
                 [
-                    f"### {_spec_title(identifier)} {{#{identifier.lower()}}}",
+                    f"### {_spec_title(item)} {{#{identifier.lower()}}}",
                     "",
-                    f"**{_verification_summary(identifier, observed)}** · "
+                    f"{_verification_badge(identifier, observed)} · "
                     f"{_owner_title(item['owner'])}",
                     "",
                     _cell(item["method"]),
