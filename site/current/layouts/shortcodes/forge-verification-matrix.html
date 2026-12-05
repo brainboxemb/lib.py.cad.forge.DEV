@@ -1,0 +1,50 @@
+{{ $data := index hugo.Data.forge.modeling .Page.Params.chapterLane }}
+{{ $observed := $data.verification }}
+{{ $families := newScratch }}
+{{ $families.Set "links" (dict) }}
+{{ range $family := $data.specifications.families }}
+  {{ $relations := partial "forge/family-relations.html" (dict "family" $family "data" $data) }}
+  {{ range $relations.verifications }}
+    {{ $links := default (slice) (index ($families.Get "links") .id) }}
+    {{ $families.SetInMap "links" .id ($links | append $family) }}
+  {{ end }}
+{{ end }}
+<h1 id="verification-matrix">Verification matrix</h1>
+<p>Snapshot: <strong>{{ $data.step }}</strong></p>
+<p>{{ if eq .Page.Params.chapterLane "candidate" }}Source revision:{{ else }}Qualified source:{{ end }} <code>{{ default "Unavailable" $data.source_sha }}</code></p>
+<p>Qualification: <strong>{{ default "unavailable" $data.qualification }}</strong></p>
+<p>A declaration is not proof of completeness or assertion adequacy.
+Counts are concrete pytest cases, not unique logical tests or requirements.
+Cases linked to multiple verification IDs appear in multiple rows.</p>
+{{ with $data.verification_warning }}<p>{{ . }}</p>{{ end }}
+{{ if not $observed }}<p>No revision-bound test evidence available.</p>
+{{ else if or $observed.exploratory (not $observed.source_clean) }}<p><strong>Diagnostic evidence only</strong> (focused or dirty source).</p>{{ end }}
+<table id="forge-verification-matrix">
+  <thead><tr><th>Verification</th><th>Verifies</th><th>Family</th><th>Logical tests</th><th>Observed cases</th></tr></thead>
+  <tbody>
+    {{ range $record := $data.specifications.verifications }}
+      {{ $linked := slice }}
+      {{ with $observed }}{{ range .tests }}{{ if in .verifies $record.id }}{{ $linked = $linked | append . }}{{ end }}{{ end }}{{ end }}
+      {{ $counts := newScratch }}
+      {{ $counts.Set "cases" (dict) }}
+      {{ range $linked }}
+        {{ if not .cases }}
+          {{ $status := "not collected (logical test)" }}
+          {{ $counts.SetInMap "cases" $status (add 1 (default 0 (index ($counts.Get "cases") $status))) }}
+        {{ end }}
+        {{ range .cases }}
+          {{ $counts.SetInMap "cases" .status (add 1 (default 0 (index ($counts.Get "cases") .status))) }}
+        {{ end }}
+      {{ end }}
+      {{ $labels := slice }}
+      {{ range $status, $count := $counts.Get "cases" }}{{ $labels = $labels | append (printf "%s: %d" $status $count) }}{{ end }}
+      <tr data-verification-id="{{ $record.id }}">
+        <td>{{ $record.id }}</td>
+        <td>{{ delimit $record.verifies ", " }}</td>
+        <td>{{ with index ($families.Get "links") $record.id }}{{ range $i, $family := . }}{{ if $i }}, {{ end }}<a href="../{{ $family.key }}/#{{ lower $record.id }}">{{ $family.title }}</a>{{ end }}{{ else }}—{{ end }}</td>
+        <td>{{ if not $observed }}Unavailable{{ else if not $linked }}Unmapped{{ else }}{{ len $linked }}{{ end }}</td>
+        <td>{{ if $labels }}{{ delimit $labels ", " }}{{ else }}—{{ end }}</td>
+      </tr>
+    {{ end }}
+  </tbody>
+</table>

@@ -1,0 +1,15 @@
+{{- $family := .family -}}
+{{- $data := .data -}}
+{{- $ids := slice -}}
+{{- range $family.specifications }}{{ $ids = $ids | append .id }}{{ end -}}
+{{- $backends := slice -}}
+{{- range $data.specifications.backends -}}
+  {{- if intersect .realizes $ids }}{{ $backends = $backends | append . }}{{ end -}}
+{{- end -}}
+{{- $targets := union $ids $family.api -}}
+{{- range $backends }}{{ $targets = $targets | append .id }}{{ end -}}
+{{- $verifications := slice -}}
+{{- range $data.specifications.verifications -}}
+  {{- if intersect .verifies $targets }}{{ $verifications = $verifications | append . }}{{ end -}}
+{{- end -}}
+{{- return (dict "backends" $backends "verifications" $verifications) -}}

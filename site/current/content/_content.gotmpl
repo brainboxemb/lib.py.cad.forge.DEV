@@ -30,6 +30,22 @@
     "content" (dict "mediaType" "text/markdown" "value" "{{< forge-specification-index >}}")
     "params" (dict "chapterLane" $lane "excludeSearch" $candidate)
   ) }}
+  {{ $.AddPage (dict
+    "kind" "page"
+    "path" (printf "%s/verification-matrix" $root)
+    "title" "Verification matrix"
+    "content" (dict "mediaType" "text/markdown" "value" "{{< forge-verification-matrix >}}")
+    "params" (dict "chapterLane" $lane "excludeSearch" $candidate)
+  ) }}
+  {{ if partial "forge/guide-families.html" $data }}
+    {{ $.AddPage (dict
+      "kind" "page"
+      "path" (printf "%smodeling-guide" $prefix)
+      "title" "Modeling Guide"
+      "content" (dict "mediaType" "text/markdown" "value" "{{< forge-modeling-guide >}}")
+      "params" (dict "chapterLane" $lane "excludeSearch" $candidate)
+    ) }}
+  {{ end }}
   {{ $categories := partial "forge/specification-categories.html" $data }}
   {{ range $key, $children := $categories.children }}
     {{ $parts := split $key "/" }}

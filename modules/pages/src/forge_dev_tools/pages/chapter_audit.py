@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from forge_dev_tools.pages.reader_audit import audit_readers
+
 _ROUTES = {
     "main": "",
     "dev": "dev/",
@@ -28,6 +30,7 @@ def main() -> None:
     parser.add_argument("--base-path")
     args = parser.parse_args()
     audit_chapters(args.data, args.public, args.chapters, base_path=args.base_path)
+    audit_readers(args.data, args.public, args.base_path)
 
 
 def read_chapters(path: Path) -> list[dict[str, Any]]:

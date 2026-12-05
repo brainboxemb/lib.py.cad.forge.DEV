@@ -884,7 +884,7 @@ def _modeling_pages(
     walkthroughs = False
     if data.get("specifications"):
         _specification_pages(folder, data, native=native_specifications)
-        walkthroughs = _modeling_guide(folder, data)
+        walkthroughs = _modeling_guide(folder, data, native=native_specifications)
     categories: dict[str, list[dict[str, Any]]] = {}
     titles = {}
     for op in data["operations"]:
@@ -1012,7 +1012,9 @@ def _reader_routes(
     return lines
 
 
-def _modeling_guide(folder: Path, data: dict[str, Any]) -> bool:
+def _modeling_guide(
+    folder: Path, data: dict[str, Any], *, native: bool = False
+) -> bool:
     """Index authored walkthroughs from the same revision, never invent a tutorial."""
     operations = {op["id"]: op for op in data["operations"]}
     cards = []
@@ -1026,6 +1028,9 @@ def _modeling_guide(folder: Path, data: dict[str, Any]) -> bool:
             or not guide.get("overview")
         ):
             continue
+        if native:
+            (folder / "modeling-guide/index.md").unlink(missing_ok=True)
+            return True
         target = f"../specifications/{family['key']}/"
         overview = " ".join(guide["overview"].split())
         args = " ".join(
@@ -1034,6 +1039,8 @@ def _modeling_guide(folder: Path, data: dict[str, Any]) -> bool:
         )
         cards.extend([f"{{{{< forge-route {args} >}}}}", ""])
     if not cards:
+        if native:
+            (folder / "modeling-guide/index.md").unlink(missing_ok=True)
         return False
     lines = [
         "Choose a task to see the model, runnable Python and expected result.",
@@ -1150,7 +1157,10 @@ def _specification_pages(
             exclude_sidebar=native,
             exclude_search=native,
         )
-    _verification_matrix(root, data, family_links)
+    if native:
+        (root / "verification-matrix/index.md").unlink(missing_ok=True)
+    else:
+        _verification_matrix(root, data, family_links)
 
 
 def _family_reading_view(

@@ -1,0 +1,12 @@
+{{- $data := . -}}
+{{- $families := slice -}}
+{{- range $family := $data.specifications.families -}}
+  {{- with $family.guide -}}
+    {{- if and .example_title .overview .example_api -}}
+      {{- with where $data.operations "id" .example_api -}}
+        {{- if (index . 0).examples }}{{ $families = $families | append $family }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $families -}}

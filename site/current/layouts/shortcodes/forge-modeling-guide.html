@@ -1,0 +1,15 @@
+{{ $data := index hugo.Data.forge.modeling .Page.Params.chapterLane }}
+<p>Choose a task to see the model, runnable Python and expected result.
+The walkthroughs use the same examples and contracts as the API reference.</p>
+<p>Snapshot: <strong>{{ $data.step }}</strong> · Qualification: <strong>{{ default "unavailable" $data.qualification }}</strong></p>
+<div class="forge-route-grid" id="forge-modeling-guide">
+  {{ range partial "forge/guide-families.html" $data }}
+    <a class="forge-route" href="../specifications/{{ .key }}/">
+      <span class="forge-route-title">{{ .guide.example_title }} →</span>
+      <span class="forge-route-description">{{ replaceRE "\\s+" " " (strings.TrimSpace .guide.overview) }}</span>
+    </a>
+  {{ end }}
+</div>
+<p>More operations are available in the <a href="../cheatsheet/">Cheatsheet</a>
+and <a href="../api/">API Reference</a>.
+Browse <a href="../specifications/">all specifications</a> for the full contracts.</p>
