@@ -38,7 +38,9 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert "Evidence: **Unmapped**." in page
     assert "2 verification obligations" in page
     assert "### Measure the resulting body {#ver-shell}" in page
-    assert "| [Measure the resulting body](#ver-shell) | Forge native | 1 passed |" in page
+    assert (
+        "| [Measure the resulting body](#ver-shell) | Forge native | 1 passed |" in page
+    )
     assert '{{< forge-status "ok" "1 passed" >}}' in page
     assert '{{< forge-status "unknown" "Unmapped" >}}' in page
     assert "\n# Shell\n" not in page
