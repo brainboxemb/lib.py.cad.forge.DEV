@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 from forge_dev_tools.documentation import generate
 from forge_dev_tools.layout import step_name
-from forge_dev_tools.pages.generator import _modeling_pages, _page
+from forge_dev_tools.pages.generator import _modeling_pages, _page, _reader_routes
 from forge_dev_tools.verification_links import declarations
 
 
@@ -61,14 +61,15 @@ def render_preview(
             and manifest["result"] == "passed"
         ):
             _copy_size_previews(op, evidence, output)
-    _modeling_pages(output, data)
+    walkthroughs = _modeling_pages(output, data)
     lines = [
         status,
         "",
         f"Source revision: `{source_sha}`",
         "",
-        "[Combined specifications](specifications/) · [API Reference](api/)",
-        "",
+        *_reader_routes(
+            walkthroughs=walkthroughs, authoring=False, specifications=True
+        ),
     ]
     if observed is not None and run_id is not None:
         lines.append(f"[Exact qualification run]({base}/actions/runs/{run_id})")

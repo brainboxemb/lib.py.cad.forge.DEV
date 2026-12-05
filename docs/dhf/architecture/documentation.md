@@ -18,7 +18,10 @@ proposals under docs/notes/ are not publication inputs. Generated
 build/<step>/docs output is evidence, not an authored contract.
 
 The reader-facing presentation uses the existing Hugo/Hextra site, keeping
-API, cheatsheet, specifications and verification routes distinct. A readable
+API, cheatsheet, specifications and verification routes distinct. A Modeling
+Guide indexes authored tasks at the same revision and links to the existing
+family examples; it is not a second registry or duplicate source. Landing
+navigation starts with reader intent, not the qualification step table. A readable
 family page combines expected behavior, canonical API usage, backend
 realization and observed verification; the detailed IDs and evidence remain
 available without making them the main reading experience. Source paths and

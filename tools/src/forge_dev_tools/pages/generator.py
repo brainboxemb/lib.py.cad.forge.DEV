@@ -163,24 +163,15 @@ class SiteGenerator:
             lines[2:2] = [f"Latest published API: **[{latest}](steps/{latest}/)**", ""]
             data = self._modeling_data(build, latest, evidence, head=head)
             if data is not None:
-                _modeling_pages(folder, data)
+                walkthroughs = _modeling_pages(folder, data)
                 revision = data.get("source_sha", "")
                 guide_source = self._source.revision(revision) if revision else None
                 has_guide = self._authoring_page(folder, latest, guide_source)
-                lines[2:2] = [
-                    (
-                        "[Model Authoring Guide](model-authoring/) · "
-                        if has_guide
-                        else ""
-                    )
-                    + "[API Reference](api/) · [Cheatsheet](cheatsheet/)"
-                    + (
-                        " · [Specifications](specifications/)"
-                        if data.get("specifications")
-                        else ""
-                    ),
-                    "",
-                ]
+                lines[2:2] = _reader_routes(
+                    walkthroughs=walkthroughs,
+                    authoring=has_guide,
+                    specifications=bool(data.get("specifications")),
+                )
         for step in steps:
             result = self._step(step, head, build, source_files, evidence, folder)
             lines.append(f"| [{step}](steps/{step}/) | {result} |")
@@ -314,7 +305,9 @@ class SiteGenerator:
                 build, step, evidence, head=head, candidate=candidate
             )
             if data is not None:
-                _modeling_pages(folder / "steps" / step, data)
+                walkthroughs = _modeling_pages(folder / "steps" / step, data)
+                if walkthroughs:
+                    lines.append("- [Modeling Guide](modeling-guide/)")
                 if not candidate and self._authoring_page(
                     folder / "steps" / step, step, source
                 ):
@@ -772,10 +765,12 @@ def _source_prefix(step: str, files: set[str]) -> str:
     return prefix if any(path.startswith(prefix) for path in files) else ""
 
 
-def _modeling_pages(folder: Path, data: dict[str, Any]) -> None:
+def _modeling_pages(folder: Path, data: dict[str, Any]) -> bool:
     data = _modeling_presentation(data)
+    walkthroughs = False
     if data.get("specifications"):
         _specification_pages(folder, data)
+        walkthroughs = _modeling_guide(folder, data)
     categories: dict[str, list[dict[str, Any]]] = {}
     titles = {}
     for op in data["operations"]:
@@ -852,6 +847,93 @@ def _modeling_pages(folder: Path, data: dict[str, Any]) -> None:
         "Cheatsheet",
         render_cheatsheet(data, "../api/"),
     )
+    return walkthroughs
+
+
+def _reader_routes(
+    *, walkthroughs: bool, authoring: bool, specifications: bool
+) -> list[str]:
+    """Route readers by intent, not the directory layout of the sources."""
+    routes = [
+        ("cheatsheet/", "Find an operation", "Browse the compact syntax and examples."),
+        ("api/", "Look up a signature", "Exact parameters, types, defaults and usage."),
+    ]
+    if walkthroughs:
+        routes.insert(
+            0,
+            ("modeling-guide/", "Learn by example", "Start with a practical modeling task."),
+        )
+    if specifications:
+        routes.extend(
+            [
+                (
+                    "specifications/",
+                    "Understand expected behavior",
+                    "Read the modeling contracts and their limitations.",
+                ),
+                (
+                    "specifications/verification-matrix/",
+                    "Inspect verification",
+                    "Find observed test outcomes and trace their source.",
+                ),
+            ]
+        )
+    if authoring:
+        routes.append(
+            (
+                "model-authoring/",
+                "Write reliable models",
+                "Read the modeling rules for this published revision.",
+            )
+        )
+    lines = ["## What do you want to do?", "", "{{< forge-routes >}}", ""]
+    for route in routes:
+        args = " ".join(json.dumps(value, ensure_ascii=False) for value in route)
+        lines.extend([f"{{{{< forge-route {args} >}}}}", ""])
+    lines.extend(["{{< /forge-routes >}}", ""])
+    return lines
+
+
+def _modeling_guide(folder: Path, data: dict[str, Any]) -> bool:
+    """Index authored walkthroughs from the same revision, never invent a tutorial."""
+    operations = {op["id"]: op for op in data["operations"]}
+    cards = []
+    for family in data["specifications"]["families"]:
+        guide = family.get("guide", {})
+        primary = operations.get(guide.get("example_api"))
+        if (
+            primary is None
+            or not primary["examples"]
+            or not guide.get("example_title")
+            or not guide.get("overview")
+        ):
+            continue
+        target = f"../specifications/{family['key']}/"
+        args = " ".join(
+            json.dumps(value, ensure_ascii=False)
+            for value in (target, guide["example_title"], guide["overview"])
+        )
+        cards.extend([f"{{{{< forge-route {args} >}}}}", ""])
+    if not cards:
+        return False
+    lines = [
+        "Choose a task to see the model, runnable Python and expected result.",
+        "The walkthroughs use the same examples and contracts as the API reference.",
+        "",
+        f"Snapshot: **{_cell(data['step'])}** · "
+        f"Qualification: **{_cell(data.get('qualification', 'unavailable'))}**",
+        "",
+        "{{< forge-routes >}}",
+        "",
+        *cards,
+        "{{< /forge-routes >}}",
+        "",
+        "More operations are available in the [Cheatsheet](../cheatsheet/) "
+        "and [API Reference](../api/). "
+        "Browse [all specifications](../specifications/) for the full contracts.",
+    ]
+    _page(folder / "modeling-guide/index.md", "Modeling Guide", "\n".join(lines))
+    return True
 
 
 def _specification_pages(folder: Path, data: dict[str, Any]) -> None:
@@ -955,7 +1037,24 @@ def _family_reading_view(
     if overview is None and primary is not None:
         overview = primary.get("summary", primary["description"])
     lines = [_cell(overview), ""] if overview else []
+    if data.get("qualification"):
+        lines.extend(
+            [
+                f"Snapshot **{_cell(data['step'])}** · "
+                f"{_cell(data['qualification'])}",
+                "",
+            ]
+        )
     links = []
+    if (
+        guide.get("example_title")
+        and guide.get("overview")
+        and primary is not None
+        and primary["id"] == guide.get("example_api")
+        and primary["examples"]
+    ):
+        parent = "../" * (len(family["key"].split("/")) + 1)
+        links.append(f"[Modeling Guide]({parent}modeling-guide/)")
     if selected or selected_geometry:
         links.append(f"[API reference]({api_path})")
     links.extend(

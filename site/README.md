@@ -38,3 +38,11 @@ PRs retain their normal Actions artifacts. The publisher runs only main
 code and does not execute candidate artifacts. Pages independently renders
 candidate evidence, including session logs and native preview, with source
 and run provenance. Never use PR evidence as a permanent qualification.
+
+## Reader navigation
+
+The lane landing pages distinguish practical walkthroughs, quick lookup,
+formal behavior and verification. A Modeling Guide is generated only when
+the selected revision has authored family guide metadata and a linked example.
+Its cards lead to the same generated family pages; there is no second set of
+model scripts or copied contracts. No guide is inferred from old snapshots.

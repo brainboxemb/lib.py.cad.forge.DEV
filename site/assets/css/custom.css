@@ -186,3 +186,23 @@ main:has(.forge-record) > h1 + div { margin-bottom: 1.25rem !important; }
   main:has(.forge-record) > h1 { font-size: 1.65rem; }
   .forge-native-variants { grid-template-columns: 1fr; }
 }
+
+/* Task navigation: one obvious destination per reader need. */
+.forge-route-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem; margin: 1rem 0 1.6rem;
+}
+.forge-route {
+  display: flex; flex-direction: column; min-width: 0;
+  gap: .25rem; padding: .9rem 1rem;
+  color: var(--cad-ink) !important; background: var(--cad-card);
+  border: 1px solid var(--cad-line); border-radius: 9px;
+  text-decoration: none !important;
+}
+.forge-route:hover, .forge-route:focus-visible {
+  border-color: var(--cad-accent); background: var(--cad-soft-2);
+}
+.forge-route:focus-visible { outline: 2px solid var(--cad-accent); outline-offset: 2px; }
+.forge-route-title { color: var(--cad-accent-strong); font-weight: 650; }
+.forge-route-description { font-size: .88rem; line-height: 1.45; color: var(--cad-muted); }
+@media (max-width: 680px) { .forge-route-grid { grid-template-columns: 1fr; } }

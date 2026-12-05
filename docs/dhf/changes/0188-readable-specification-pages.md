@@ -87,3 +87,16 @@ when both actual PNGs exist at the exact published source/run; retain the
 same-scale dimensional illustration as a separately labeled diagram. The PR
 preview copies the two PNGs into its local page bundle only from validated
 exact-run evidence. No fabricated native preview on a source-only page.
+
+## Task-oriented navigation
+
+The existing Configuration walkthrough is now discoverable through a Modeling
+Guide generated only where the selected snapshot contains authored guide
+metadata and a real linked executable example. Landing and candidate pages
+present task-oriented links to the guide, cheatsheet, API, specifications and
+verification matrix, and to the revision-bound authoring guide when available.
+The guide indexes the same existing family page rather than copying the example
+or generating speculative tutorials. Older snapshots without authored guide
+metadata have no invented walkthroughs or broken navigation. The family page
+also shows its snapshot and qualification status before the example. This
+preserves the distinction between the user's reading journey and DHF ownership.

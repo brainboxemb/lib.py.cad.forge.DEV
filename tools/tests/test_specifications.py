@@ -60,7 +60,13 @@ def test_configuration_reader_starts_with_exact_example(tmp_path: Path) -> None:
     data["specifications"] = json.loads(
         (docs / "specifications.json").read_text(encoding="utf-8")
     )
-    _modeling_pages(tmp_path, data)
+    assert _modeling_pages(tmp_path, data)
+    guide = (tmp_path / "modeling-guide/index.md").read_text(encoding="utf-8")
+    assert "Create two sizes of the same plate" in guide
+    assert "../specifications/features/configuration/" in guide
+    assert "model.configure(" not in guide
+    assert "TEST-" not in guide
+    assert "SPEC-" not in guide
     page = (tmp_path / "specifications/features/configuration/index.md").read_text(
         encoding="utf-8"
     )
@@ -76,6 +82,7 @@ def test_configuration_reader_starts_with_exact_example(tmp_path: Path) -> None:
     assert "Evidence: **Mapping unavailable**." in page
     assert "### Reject unrelated parameters" not in page
     assert "forge-variant-previews" not in page
+    assert "[Modeling Guide](../../../modeling-guide/)" in page
 
 
 @pytest.mark.parametrize(

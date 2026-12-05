@@ -23,7 +23,8 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
         BUILD, STEP, set(artifacts), head=None, candidate=True
     )
     assert data is not None
-    _modeling_pages(tmp_path, data)
+    assert not _modeling_pages(tmp_path, data)
+    assert not (tmp_path / "modeling-guide").exists()
     page = (tmp_path / "specifications/features/shell/index.md").read_text(
         encoding="utf-8"
     )
