@@ -135,7 +135,10 @@ def test_unreadable_runtime_does_not_invalidate_baseline(tmp_path):
     data[VERIFICATION]["tests"][0]["cases"][0]["native"] = True
     data[runtime] = None
     index = write_baseline(
-        tmp_path, set(data), lambda p: "{" if p == runtime else json.dumps(data[p]), OTHER
+        tmp_path,
+        set(data),
+        lambda p: "{" if p == runtime else json.dumps(data[p]),
+        OTHER,
     )
     assert index["status"] == "available"
     assert "native_runtime" not in index

@@ -134,7 +134,8 @@ def write_baseline(
                 "path_base": index["path_base"],
                 **(
                     {"native_runtime": runtime}
-                    if runtime is not None and any(c.get("native") is True for c in cases)
+                    if runtime is not None
+                    and any(c.get("native") is True for c in cases)
                     else {}
                 ),
                 "test": {**record, "cases": cases},
