@@ -1,5 +1,7 @@
 schema: 1
-branch: issue/467-independent-history
+branch: diagnostic/m1-native-pattern-feasibility
 steps: [step0097]
-layers: [static, unit, integration, docs]
-run_strategy: fail-fast
+layers: [static, unit, integration, backend]
+run_strategy: continue-on-error
+model_collections: [m1-feasibility]
+risk_reason: "Isolated F0 native feasibility diagnostic; exploratory only, required core/smoke retained; no accepted step mutation."

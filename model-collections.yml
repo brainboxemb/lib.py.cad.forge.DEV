@@ -1,5 +1,7 @@
 schema: 1
 collections:
+  m1-feasibility:
+    - test_m1_native_pattern_feasibility.py
   s97-assemblies:
     - test_static_assembly_native.py
     - test_owner_local_body_names_native.py
@@ -169,6 +171,7 @@ collections:
     - test_historical_cap_native.py
     - test_cardinal_datum_through_all_native.py
 dependencies:
+  tests/integration/backend/solidcraft/test_m1_native_pattern_feasibility.py: [m1-feasibility]
   tests/integration/forge/test_static_assembly_native.py: [s97-assemblies]
   tests/integration/forge/test_owner_local_body_names_native.py: [s97-assemblies, primitives]
   tests/integration/forge/test_owner_local_feature_names_native.py: [s96-modeling, sketch, edges]

@@ -1,5 +1,6 @@
 schema: 2
 primary:
+  - test_m1_native_pattern_feasibility.py
   - test_static_assembly_native.py
   - test_owner_local_body_names_native.py
   - test_owner_local_feature_names_native.py
