@@ -28,7 +28,8 @@ behavior. The currently qualified API reference remains authoritative.
 | `on` | Place local bottom on a target datum | Proposed same placement convenience | Proposed same placement convenience | Proposed if an explicit bottom datum exists | No |
 | `attach` | Full-frame geometric positioning; return Shape, no joint | Mate and create native joint on actual occurrence | Mate and create native joint on actual occurrence | Resolve named assembly datum to an actual member occurrence; no implicit joint to a browser folder | Occurrences only |
 | `copy` | Independent geometry copy | Linked occurrence | Linked occurrence | Proposed linked subassembly instance; relationship remapping needs proof | No implicit external joint |
-| Boolean `+`, `-`, `&` | Material/feature operations | Not a material Boolean | Not a material Boolean | Not a material Boolean | No |
+| `+` | Boolean union/material feature application | Compose into assembly | Compose into assembly | Compose into assembly, preserving nested ownership | No implicit joint |
+| `-`, `&` | Boolean subtraction/intersection | Unsupported | Unsupported | Unsupported | No |
 
 A Component authoring handle refers to a reusable definition and its initial
 occurrence. Positioning that handle does not change the reusable definition.
@@ -122,6 +123,76 @@ must not create a joint, whereas attach creates an explicit mechanical
 relationship. Do not remove Shape.attach or silently treat a raw Shape or
 assembly folder as a joint endpoint.
 
+## Delivery split — consumer first
+
+Maintainer direction 2026-12-05: do not make native joints a prerequisite
+for the existing HUB75 display enclosure. Production's current wooden
+enclosure uses explicit symbolic Placement, not authored mechanical joints.
+DEV should express the equivalent using at/move/rotate, geometric alignment,
+linked occurrences and nested assemblies. Preserve Shape.attach and all
+existing Shape Boolean behavior. No public Placement class.
+
+### S97: static assembly composition and positioning
+
+| Expression | Shapes | Components / occurrences / assemblies |
+| --- | --- | --- |
+| `a + b` | Boolean union | Compose distinct members without automatic joint |
+| `a + b.align(...)` | Align then Boolean union | Align and compose without joint |
+| `a + b.attach(...)` | Geometric mate then Boolean union (existing) | Compose with native joint (deferred joint phase) |
+| `a - b` | Boolean cut | Unsupported |
+| `a & b` | Boolean intersection | Unsupported |
+
+S97 restores Assembly/@assembly, explicit nested ownership, linked copies,
+exported member references, static group placement and joint-free geometric
+alignment. Prioritize native editable linear positions and exact hierarchy
+needed by the existing HUB75 case. Do not promise all cross-owner reference
+forms or arbitrary symbolic pose composition without evidence. Component and
+assembly addition must retain independent native bodies and stable occurrence
+paths, not fuse geometry. The exact declaration and grouping syntax is
+subject to review; use production patterns where compatible.
+
+Illustrative target API (not implemented):
+
+```python
+bottom = Board()
+left = SideBoard().at(x=-side_center_mm, z=board_thickness_mm)
+right = left.copy().at(x=side_center_mm, z=board_thickness_mm)
+
+# Composition, not a mechanical joint.
+frame = bottom + left + right
+model = frame + HUB75Panels() + WindowAssembly()
+```
+
+Nested subassemblies must remain explicitly identifiable, rather than
+flattening all addition operands or silently grouping every partial sum.
+Review the production group()/@assembly contract and use existing
+Component/Occurrence definitions instead of parallel geometry hierarchies.
+
+Gate: demonstrate a representative joint-free wooden frame with repeated
+linked brackets, nested panel subassembly, correct absolute and reference
+placements, shared parameters, and width/height/depth edits after reopening
+the saved native design. Assert no joint commands or accidental grounding
+from composition/alignment. Consumer may migrate independently once this
+slice is accepted. Actual HUB75 catalog acceptance belongs to the consumer.
+
+### Subsequent native-joint phase (separate delivery)
+
+Restore occurrence attach, rigid/as-built and revolute relationships,
+named mechanical endpoints, motion and limits. Retain the same static
+composition API. Mechanical attachment has to be explicit: adding members
+alone never creates a rigid joint. Use the Production #64/#65 regression
+with eight corner brackets and the floating parent-chain grounding case.
+Do not start this implementation before the static slice is accepted.
+Keep the existing sheet-metal roadmap numbering until the maintainer
+agrees whether to allocate a new milestone or defer joints after it.
+
+```python
+# Later joint phase, illustrative:
+model = base + hinge.attach(
+    base.hinge_axis, hinge.hinge_axis, kind="revolute", limits=(0, 180)
+)
+```
+
 ## Qualification plan
 
 Compare pinned production Forge
@@ -136,10 +207,11 @@ joint.as_built sequences, without a new solver or public Placement.
    at the cheapest reliable layer. No native joints for geometric operations.
 2. Qualify nested assembly authoring, exported member datums, group movement,
    linked copies and exact occurrence paths without accidental grounding.
-3. Qualify rigid and as-built joint relationships, followed by revolute
+3. In the later joint phase only: qualify rigid and as-built joint relationships, followed by revolute
    motion/limits, on unambiguous occurrence endpoints. Verify native types,
    identities, transforms, degrees of freedom and saved/reopened edits.
-4. Reuse the historical HUB75 eight-corner A/B AnchorFrame comparison against
+4. Use the explicit placement HUB75 baseline for S97; in the joint phase,
+   reuse the historical HUB75 eight-corner A/B AnchorFrame comparison against
    explicit placements, including width/height/depth native edits and floating
    parent versus grounded cases (Production #64/#65, #941/#944). The actual
    catalog migration is separate. Do not require joints for the wooden case.
