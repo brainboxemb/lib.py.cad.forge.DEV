@@ -58,12 +58,12 @@ def analyze_impact(
             node(identifier, "functional", [family["source"]])
             for requirement in clause.get("refines", []):
                 if requirement not in nodes:
-                    path = (
+                    requirement_path = (
                         "docs/dhf/requirements/README.md"
                         if family["source"].startswith("docs/dhf/")
                         else "docs/requirements.md"
                     )
-                    node(requirement, "requirement", [path])
+                    node(requirement, "requirement", [requirement_path])
                 edges.append((requirement, identifier, "refines"))
             for api in family["api"]:
                 # Family membership is an advisory association, not an

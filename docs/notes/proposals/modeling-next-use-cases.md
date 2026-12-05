@@ -2,7 +2,7 @@
 
 Status: direction recorded 2026-11-30; conceptual design, not an approved
 new API or implementation change. Keep the S5 architecture simple.
-The approved [S5 design](shape-ir-backend.md) remains the reference.
+The approved [S5 design](../../dhf/history/design/shape-ir-backend.md) remains the reference.
 
 ## Purpose
 

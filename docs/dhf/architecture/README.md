@@ -123,8 +123,8 @@ concrete use case. No frontend geometry evaluation is required.
 
 ## S5 Shape composition (approved direction)
 
-See [three end-to-end use cases](design/shape-ir-backend.md) and
-[change 0016](changes/0016-shape-composition.md). The latest snapshot
+See [three end-to-end use cases](../history/design/shape-ir-backend.md) and
+[change 0016](../changes/0016-shape-composition.md). The latest snapshot
 will use common immutable ShapeIR with geometry and position, with
 Boolean payloads retaining the operand tree. The S4 section above
 records the earlier snapshot, not the S5 architecture.
@@ -133,12 +133,12 @@ records the earlier snapshot, not the S5 architecture.
 
 The SolidCraft backend and its protocol session run unchanged in both
 native and scripted tests. Only the line-oriented Connector is injected.
-See [change 0018](changes/0018-connector-substitution.md). S3's separate
+See [change 0018](../changes/0018-connector-substitution.md). S3's separate
 StubBackend is historical, not the current testing architecture.
 
 ## S6 ordered Boolean execution
 
-See [change 0020](changes/0020-ordered-booleans.md). Extend BooleanIR
+See [change 0020](../changes/0020-ordered-booleans.md). Extend BooleanIR
 with cut/intersect, preserve the dependency tree, and bind typed native
 commands to earlier observed results. Composite tools can be realized
 before native combine; no new public geometry layer.
@@ -153,7 +153,7 @@ must not silently become a permanent API or IR invariant.
 
 ## Next modeling cases and catalog-scale decision
 
-See [next modeling use cases and implementation strategy](design/modeling-next-use-cases.md).
+See [next modeling use cases and implementation strategy](../../notes/proposals/modeling-next-use-cases.md).
 Keep the current typed path while proving heterogeneous primitives,
 anchors, topology-dependent faces and component ownership/reuse.
 Code generation and interpreted mappings remain deferred alternatives,
@@ -162,7 +162,7 @@ not current implementation tasks.
 
 ## Proposed S7 heterogeneous primitives
 
-See [change 0023](changes/0023-heterogeneous-primitives.md) for the next
+See [change 0023](../changes/0023-heterogeneous-primitives.md) for the next
 use-case design. Common ShapeIR and ordered Boolean execution remain;
 primitive-specific typed payloads and native commands are extended only.
 This section records a proposal, not accepted API signatures.

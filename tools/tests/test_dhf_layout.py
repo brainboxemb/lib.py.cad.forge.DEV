@@ -42,7 +42,7 @@ def test_dhf_is_the_single_current_authority(tmp_path: Path) -> None:
     assert historic == expected
 
     # Never read a second, competing authority.
-    (docs := legacy / "docs/dhf").mkdir()
+    (legacy / "docs/dhf").mkdir()
     with pytest.raises(ValueError, match="Mixed DHF and legacy"):
         load_specifications(legacy, ids)
 

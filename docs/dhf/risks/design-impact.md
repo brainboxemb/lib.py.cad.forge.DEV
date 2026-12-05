@@ -101,7 +101,7 @@ REQ-010: parent-local placement and linked parent reuse require independent
 world-geometry proof. REQ-002/008: keep scoped identities neutral, observe
 native parent and occurrence IDs, validate ownership/activation. REQ-015:
 MitCAD design-policy insertion fallback requires explicit future handling.
-See [change 0042](changes/0042-nested-components.md) for approved semantics, limitations and acceptance. S19 candidate
+See [change 0042](../changes/0042-nested-components.md) for approved semantics, limitations and acceptance. S19 candidate
 qualified and merged to dev.
 
 S19 naming: explicit semantic occurrence labels support scoped child lookup; native names stay backend-owned. S21 body naming/copy uses a separate native history proof; Sketch name already exists, clipboard entity copy is not equivalent.
@@ -112,7 +112,7 @@ REQ-010/014: native mirror retains a real history dependency; removal of
 the consumed source leaves one final body. REQ-002/008/027: typed neutral
 intent, observed mirror/source IDs, independent connector verification.
 REQ-016: no reflection through occurrence placement. REQ-015: compare
-MitCAD body mirror but do not claim qualification. See [change 0043](changes/0043-shape-mirroring.md).
+MitCAD body mirror but do not claim qualification. See [change 0043](../changes/0043-shape-mirroring.md).
 Explicit result/source-retention semantics pending approval.
 
 ## S90 configuration review (Change 0134)
