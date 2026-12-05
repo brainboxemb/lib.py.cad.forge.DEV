@@ -1,5 +1,6 @@
 """Specification sources, combined reading view and provenance boundaries."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -30,11 +31,9 @@ def test_box_combined_page_reuses_actual_api(tmp_path: Path) -> None:
     family = tmp_path / "specifications/primitives3d/box/index.md"
     _modeling_pages(tmp_path, data)
     page = family.read_text(encoding="utf-8")
-    assert page.index("Functional specification") < page.index("API definition")
+    assert page.index("## Expected behavior") < page.index("API definition")
     assert page.index("API definition") < page.index("Backend specification")
-    assert page.index("Backend specification") < page.index(
-        "Verification specification"
-    )
+    assert page.index("Backend specification") < page.index("## Verification evidence")
     assert box["syntax"] in page
     assert "SPEC-BOX-GEOMETRY" in page
     assert "BKS-SC-BOX-PLACEMENT" in page
@@ -52,6 +51,63 @@ def test_box_combined_page_reuses_actual_api(tmp_path: Path) -> None:
     _modeling_pages(tmp_path, data)
     assert box["syntax"] in family.read_text(encoding="utf-8")
     assert box["syntax"] in api.read_text(encoding="utf-8")
+
+
+def test_configuration_reader_starts_with_exact_example(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    generate(ROOT, docs)
+    data = json.loads((docs / "modeling.json").read_text(encoding="utf-8"))
+    data["specifications"] = json.loads(
+        (docs / "specifications.json").read_text(encoding="utf-8")
+    )
+    assert _modeling_pages(tmp_path, data)
+    guide = (tmp_path / "modeling-guide/index.md").read_text(encoding="utf-8")
+    assert "Create two sizes of the same plate" in guide
+    assert "../specifications/features/configuration/" in guide
+    assert "model.configure(" not in guide
+    assert "TEST-" not in guide
+    assert "SPEC-" not in guide
+    page = (tmp_path / "specifications/features/configuration/index.md").read_text(
+        encoding="utf-8"
+    )
+    assert page.index("Create two sizes of the same plate") < page.index(
+        "## Expected behavior"
+    )
+    assert page.index("## Expected behavior") < page.index("## Verification evidence")
+    assert "model.configure(" in page
+    assert 'forge-size-example "Medium" "80 × 20 × 4 mm"' in page
+    assert '"Small" "60 × 20 × 4 mm"' in page
+    assert "SPEC-CONFIG-ROWS" in page
+    assert 'forge-record "ver-config-unrelated-parameter"' in page
+    assert "Evidence: **Mapping unavailable**." in page
+    assert "### Reject unrelated parameters" not in page
+    assert "forge-variant-previews" not in page
+    assert "[Modeling Guide](../../../modeling-guide/)" in page
+
+
+@pytest.mark.parametrize(
+    ("guide", "message"),
+    [
+        ("guide: []", "Invalid family guide"),
+        ("guide: {unknown: value}", "Unknown family guide field"),
+        ("guide: {overview: 5}", "Missing overview"),
+        (
+            "guide: {example_api: primitives3d.sphere}",
+            "Guide example API is not linked",
+        ),
+    ],
+)
+def test_invalid_reader_guide(tmp_path: Path, guide: str, message: str) -> None:
+    root = tmp_path / "docs/specifications"
+    root.mkdir(parents=True)
+    (root / "box.yml").write_text(
+        "title: Box\napi: [primitives3d.box]\n"
+        + guide
+        + "\nspecifications:\n  - id: SPEC-BOX\n    statement: Box.\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match=message):
+        load_specifications(tmp_path, {"primitives3d.box", "primitives3d.sphere"})
 
 
 def test_no_specification_is_valid_for_old_snapshots(tmp_path: Path) -> None:
@@ -165,8 +221,20 @@ def test_candidate_preview_uses_only_exact_evidence(tmp_path: Path) -> None:
     (evidence / "manifest.json").write_text(
         json.dumps({"step": step, "source_sha": source, "result": "passed"})
     )
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8A"
+        "AwMCAO+a/V0AAAAASUVORK5CYII="
+    )
+    variants = evidence / "examples/configured_body"
+    variants.mkdir(parents=True)
+    for name in ("preview-medium.png", "preview-small.png"):
+        (variants / name).write_bytes(png)
     out = tmp_path / "preview"
     render_preview(ROOT, out, source, "owner/repo", evidence=evidence, run_id=123)
+    config = out / "specifications/features/configuration"
+    assert (config / "preview-medium.png").read_bytes() == png
+    assert (config / "preview-small.png").read_bytes() == png
+    assert "forge-variant-previews" in (config / "index.md").read_text()
     page = out / "specifications/primitives3d/box/index.md"
     rendered = page.read_text(encoding="utf-8")
     assert "TEST-BOX-NATIVE-GEOMETRY" in rendered
@@ -183,6 +251,9 @@ def test_candidate_preview_uses_only_exact_evidence(tmp_path: Path) -> None:
     assert "| passed |" not in rendered
     assert "no executed test evidence" in rendered
     assert "actions/runs/123" not in (stale / "_index.md").read_text(encoding="utf-8")
+    assert not (
+        stale / "specifications/features/configuration/preview-medium.png"
+    ).exists()
 
 
 def test_shell_and_hole_pages_use_existing_api_and_geometry(tmp_path: Path) -> None:
@@ -257,6 +328,14 @@ def test_matrix_distinguishes_unmapped_not_collected_and_observed(
     assert "#ver-hole-copy-identity" in rows["VER-HOLE-COPY-IDENTITY"]
     assert "| 1 | passed: 1, skipped: 1 |" in rows["VER-HOLE-COPY-IDENTITY"]
     assert "| 1 | not collected (logical test): 1 |" in rows["VER-SHELL-NATIVE-RIM"]
+    family = (
+        tmp_path / "specifications/primitives3d/hole-composition/index.md"
+    ).read_text(encoding="utf-8")
+    assert "1 passed, 1 skipped" in family
+    shell = (tmp_path / "specifications/features/shell/index.md").read_text(
+        encoding="utf-8"
+    )
+    assert "1 not collected" in shell
     assert "| Unmapped | — |" in rows["VER-SC-BOX-ANCHOR-EDIT"]
     del data["verification"]
     _modeling_pages(tmp_path, data)

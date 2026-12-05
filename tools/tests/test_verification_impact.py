@@ -56,6 +56,18 @@ def test_functional_requirement_and_backend_links_are_explicit(tmp_path: Path) -
     )
 
 
+def test_dhf_requirement_source_is_not_the_legacy_path(tmp_path: Path) -> None:
+    _fixture(tmp_path)
+    path = tmp_path / "docs/specifications.json"
+    data = path.read_text().replace("docs/specifications/", "docs/dhf/specifications/")
+    path.write_text(data)
+    report = analyze_impact(tmp_path, [], ["docs/dhf/requirements/README.md"])
+    assert report["seed_ids"] == ["REQ-001"]
+    assert report["unmapped_sources"] == []
+    legacy = analyze_impact(tmp_path, [], ["docs/requirements.md"])
+    assert legacy["unmapped_sources"] == ["docs/requirements.md"]
+
+
 def test_test_source_only_returns_its_exact_declaration(tmp_path: Path) -> None:
     _fixture(tmp_path)
     report = analyze_impact(tmp_path, [], ["tests/test_box.py"])

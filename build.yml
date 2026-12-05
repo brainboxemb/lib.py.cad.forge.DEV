@@ -1,5 +1,5 @@
 schema: 1
-branch: issue/440-detached-multi-profile-cut
+branch: issue/374-dhf-documentation-structure
 steps: [step0095]
-layers: [static, unit, integration, docs, backend]
+layers: [static, unit, docs]
 run_strategy: fail-fast

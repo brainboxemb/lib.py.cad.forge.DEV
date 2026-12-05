@@ -28,7 +28,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        if [[ ! -d docs/specifications ]]; then exit 0; fi
+        if [[ ! -d docs/dhf/specifications && ! -d docs/specifications ]]; then exit 0; fi
         python -m pip install ./tools
         evidence="$RUNNER_TEMP/forge-specification-preview-evidence"
         mkdir -p "$evidence"
