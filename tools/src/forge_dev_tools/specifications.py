@@ -73,6 +73,7 @@ def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
             _statement(clause, "statement")
             _links(clause, "refines", requirements, required=False)
             spec_ids.add(clause["id"])
+        guide = _guide(document, refs)
         families.append(
             {
                 "key": key,
@@ -80,6 +81,7 @@ def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
                 "source": path.relative_to(step).as_posix(),
                 "api": refs,
                 "specifications": clauses,
+                **({"guide": guide} if guide else {}),
             }
         )
     for path in backend:
@@ -124,6 +126,21 @@ def load_specifications(step: Path, api_ids: set[str]) -> dict[str, Any] | None:
         "backends": backends,
         "verifications": verifications,
     }
+
+
+def _guide(document: dict[str, Any], api_ids: list[str]) -> dict[str, str]:
+    """Optional reader-facing context, not a separate behavioral contract."""
+    guide = document.get("guide", {})
+    if not isinstance(guide, dict):
+        raise ValueError("Invalid family guide")
+    allowed = {"overview", "example_api", "example_title", "example_intro", "example_result"}
+    if set(guide) - allowed:
+        raise ValueError("Unknown family guide field")
+    for key in guide:
+        _statement(guide, key)
+    if "example_api" in guide and guide["example_api"] not in api_ids:
+        raise ValueError("Guide example API is not linked to its family")
+    return guide
 
 
 def _document(path: Path) -> dict[str, Any]:

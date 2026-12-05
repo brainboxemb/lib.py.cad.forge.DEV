@@ -1,0 +1,10 @@
+<details class="forge-record">
+  <summary>
+    <span class="forge-record-title">{{ .Get 1 }}</span>
+    <span class="forge-record-owner">{{ .Get 2 }}</span>
+    <span class="forge-status forge-status-{{ .Get 3 }}">{{ .Get 4 }}</span>
+  </summary>
+  <div class="forge-record-body" id="{{ .Get 0 }}">
+    {{ .Page.RenderString (dict "display" "block") .Inner }}
+  </div>
+</details>

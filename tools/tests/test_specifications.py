@@ -30,10 +30,10 @@ def test_box_combined_page_reuses_actual_api(tmp_path: Path) -> None:
     family = tmp_path / "specifications/primitives3d/box/index.md"
     _modeling_pages(tmp_path, data)
     page = family.read_text(encoding="utf-8")
-    assert page.index("Functional specification") < page.index("API definition")
+    assert page.index("## Expected behavior") < page.index("API definition")
     assert page.index("API definition") < page.index("Backend specification")
     assert page.index("Backend specification") < page.index(
-        "Verification specification"
+        "Verification evidence"
     )
     assert box["syntax"] in page
     assert "SPEC-BOX-GEOMETRY" in page

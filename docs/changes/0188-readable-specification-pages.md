@@ -50,3 +50,18 @@ rhythm and the production 1080 px navigation width. Older records without
 titles keep the deterministic fallback; optional titles are validated when
 present. This is presentation metadata only. Preserve the authoritative
 source titles when Change 0190 relocates Configuration YAML.
+
+## Reader-task revision (maintainer review, 2026-12-05)
+
+The first styled page remained a list of engineering headings. Change the
+reading order: purpose, working example and expected result, compact
+functional behavior, optional API/backend detail and expandable evidence.
+The Configuration pilot has a source-authored reader guide, linked to the
+existing API example. The two-size top-view illustration derives exclusively
+from the normalized expected example and is explicitly not a CAD screenshot.
+Native model, verification and saved-edit links appear only when exact
+build evidence contains the corresponding artifacts. The verification
+rows are keyboard-native disclosure controls with stable fragment targets.
+Historical records without guide metadata use the same compact layout.
+No formal behavior, verification identity, test assertion or evidence
+meaning is changed. Review the pilot before expanding authored guides.
