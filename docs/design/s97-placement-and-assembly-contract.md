@@ -1,6 +1,7 @@
 # Step0097 — Position, align, attach and compose
 
-Status: maintainer direction 2026-12-05; proposed receiver/target contract
+Status: maintainer direction 2026-12-05; S96 accepted at 4b84ba1b and
+archived as snapshot/step0096. Proposed receiver/target contract
 for review under [#412](https://github.com/brainboxemb/lib.py.cad.forge.DEV/issues/412).
 This is a forward design, **not** a claim of implemented or qualified S97
 behavior. The currently qualified API reference remains authoritative.
@@ -17,7 +18,7 @@ behavior. The currently qualified API reference remains authoritative.
 - Combine physical material: Shape Boolean operators. A Boolean **join**
   and a mechanical **joint** are different operations.
 
-### Receiver matrix — proposed S97 target
+### Receiver matrix — proposed static S97 and later joint target
 
 | Operation | Shape (body/tool) | Component (first occurrence) | Occurrence (linked instance) | Assembly/subassembly occurrence | Creates joint? |
 | --- | --- | --- | --- | --- | --- |
@@ -174,6 +175,84 @@ placements, shared parameters, and width/height/depth edits after reopening
 the saved native design. Assert no joint commands or accidental grounding
 from composition/alignment. Consumer may migrate independently once this
 slice is accepted. Actual HUB75 catalog acceptance belongs to the consumer.
+
+### S97 implementation design — reuse what already works
+
+Read against accepted S96 source 4b84ba1b, not the pre-S96 production audit.
+
+| Existing implementation | Reuse / required extension |
+| --- | --- |
+| `frontend/components/component.py` | Existing Component local owner, Occurrence linked handle and at/move/rotate; assembly authoring should reuse these rather than create a parallel geometry hierarchy. |
+| `frontend/authoring.py` | Context-local root collection, exact ownership and ordered placement actions. Composition must preserve identity and dependencies when grouping members. |
+| `ir/component.py` | ComponentIR already permits nested component definitions, linked occurrences and ordered placement actions. Use it for static native hierarchy unless a concrete semantic difference requires a small explicit marker. |
+| `backend/solidcraft/backend.py` | Existing recursive native component.create, occurrence.copy, occurrence.move and parent activation. Qualify new assembly semantics on these commands, not on simulated fused bodies. |
+| S96 `model_loader.py`, `model_parser.py`, component parameter binding | Explicit root factories share parameter binding; extend that contract to @assembly, including ordinary direct/aliased/module-qualified imports and nested fixed defaults. No new import mechanism. |
+
+Proposed user-level grouping contract (review before coding any incompatible
+overload): explicit named assembly scope or reusable decorated assembly
+defines a nested ownership boundary. Addition composes sibling instances;
+a chain of additions must not create one browser folder per binary operator.
+A named assembly supplied to another composition stays nested. Do not infer
+a named group from the Python variable receiving an intermediate sum.
+
+```python
+from forge import assembly
+
+@assembly
+class WoodFrame:
+    width_mm = 844
+    depth_mm = 100
+    thickness_mm = 12
+
+    def build(self):
+        bottom = Board(
+            width_mm=self.width_mm + 2 * self.thickness_mm,
+            depth_mm=self.depth_mm,
+            thickness_mm=self.thickness_mm,
+        )
+        side = SideBoard(thickness_mm=self.thickness_mm)
+        other = side.copy()
+        side.at(x=-(self.width_mm + self.thickness_mm) / 2)
+        other.at(x=(self.width_mm + self.thickness_mm) / 2)
+        return bottom + side + other
+
+model = WoodFrame()
+```
+
+This is illustrative assembly composition (Board/SideBoard are consumer
+component factories, not Forge primitives). The side copy is intentionally
+made before either symbolic pose is authored: S96 rejects a copy from an
+already symbolically positioned occurrence. S97 should qualify the intuitive
+copy/absolute-placement workflow, preserving the shared definition and
+independent editable transforms; do not make a consumer manually duplicate
+part geometry. Explicit Assembly construction/context signature and the
+semantics of placing an unnamed intermediate collection remain review items.
+
+Ordered checkpoints, static phase only:
+
+1. Compose sibling components via + and restore named assembly ownership.
+   Assert no material Boolean, no implicit joint and no spurious partial-sum
+   group; exact local root/action and occurrence identity.
+2. Reuse component parameter binding for reusable assembly roots. Test
+   local, imported and nested factories with passed symbolic parent values.
+3. Preserve hierarchy, linked copies and ordered parent-relative placement.
+   First qualify absolute editable poses (including independent copies),
+   rotated children and a nested group's position. Avoid freezing symbols.
+4. Add geometric align/on on exact accessible instance/member datums, with
+   explicit no-joint behavior and support/diagnostic matrix. Prefer the
+   existing reference and pose logic; no arbitrary solver or guessed datums.
+5. Native HUB75-like wooden enclosure gate: 12 mm board thickness, variable
+   width/depth/opening height, nested panel group and repeated corner
+   brackets. Verify default and safe saved native edits, parent paths,
+   definition IDs, full occurrence transforms and no joint commands.
+6. Publish current qualified reader-facing matrix and native examples;
+   retain later joint cells as planned/not qualified.
+
+Repository governance prerequisite #470: main's local merge policy is active
+and has passed a real docs-only squash. Carry its exact workflow and
+policy files plus the primary-job test step into S97's working tree before
+promotion; do not overwrite S96's immutable archived evidence with a
+separate governance-only software merge.
 
 ### Subsequent native-joint phase (separate delivery)
 
