@@ -78,6 +78,27 @@ Selected standalone component public numeric inputs may publish; nested defaults
 
 Forge loads trusted Python source, parses and preprocesses eligible declarations, executes once to build frontend objects and a backend-neutral IR, resolves reachable parameters and units, then the Forge engine translates to backend commands and executes them. The backend owns native topology and command vocabulary. Author Forge calls, not raw SolidCraft JSON or guessed native IDs. Inspect the selected snapshot's API reference/cheatsheet for signatures, placement, supported operations and native evidence; do not infer support from a newer snapshot. Keep booleans explicit with parentheses; distinguish relative move from absolute at; use the qualified sketch/extrusion and reference contracts. Validate the generated model by compiling/loading, examining IR and parameter names, then running native geometry and save/reopen/edit checks where available. Do not claim qualification from schema or stub alone.
 
+## Positioning and mechanical relationships
+
+Choose the method by intent and by the object being positioned. In the
+current pre-S97 API, alignment and attachment on Shapes are geometric
+operations, not native mechanical joints.
+
+| Operation | Shape | Component / Occurrence |
+| --- | --- | --- |
+| at / move / rotate | Position geometry; return a new Shape | Position the instance; return the same handle |
+| align | Translate along a parallel datum normal, keep orientation | Not available |
+| on | Place local bottom on a target datum | Not available |
+| attach | Mate two reference frames geometrically | Not available |
+| copy | Independent geometry copy | Linked occurrence |
+
+A component may contain nested components; a separate public Assembly
+contract and native occurrence joints are not yet qualified. The
+[Step0097 positioning and assembly design](docs/design/s97-placement-and-assembly-contract.md)
+records the proposed complete receiver/target matrix, nested assemblies,
+and migration from geometric Shape.attach to alignment. It is not a
+description of current capabilities.
+
 ## Profiles versus material operations
 
 A slot is a closed planar profile, not an automatic subtractive feature. To make a physical slot, use a sketch on an existing body and subtract the extrusion. A standalone positive extrusion is valid for a matching key or an independent Boolean tool, so it is not an error or warning. Through-all requires a target. Public slot examples use real cutouts; standalone extrusions are retained as analytic verification fixtures.
