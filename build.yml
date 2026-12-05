@@ -1,5 +1,5 @@
 schema: 1
 branch: issue/374-dhf-documentation-structure
 steps: [step0095]
-layers: [static, unit, docs]
+layers: [static, unit, integration, docs]
 run_strategy: fail-fast

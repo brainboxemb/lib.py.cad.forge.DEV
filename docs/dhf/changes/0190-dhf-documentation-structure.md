@@ -88,3 +88,17 @@ from Change 0188. Run static, unit and documentation checks first, then full
 primary qualification before staging for the next compatible modeling snapshot.
 Keep #456 as the presentation review record until combined checks succeed.
 Do not merge into the archived S95 or interfere with the independent S96 work.
+
+## Ancestry repair and joint evidence
+
+The independent repository history repair changed dev and the candidate commit
+IDs without changing their trees. Verified the dev tree equals a48d0ed6 and
+this candidate tree equals 8280e8b3 before adding this qualification request.
+The history-only synchronize run 47512917814 skipped qualification; a green
+workflow status is not test evidence. The first combined candidate passed
+static/unit/docs (47512530152). The separately built reader-first Hugo artifact
+15929104886 from run 47511690931 is valid: one H1, 16 verification records,
+unique anchors, two real 720x540 PNGs, no horizontal overflow in desktop or
+390 px Chromium review, native keyboard disclosure and fragment opening.
+Use a new cheap combined run including integration for the navigation revision,
+then full primary in regular PR mode. No frozen snapshot is modified.

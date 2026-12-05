@@ -861,7 +861,11 @@ def _reader_routes(
     if walkthroughs:
         routes.insert(
             0,
-            ("modeling-guide/", "Learn by example", "Start with a practical modeling task."),
+            (
+                "modeling-guide/",
+                "Learn by example",
+                "Start with a practical modeling task.",
+            ),
         )
     if specifications:
         routes.extend(
