@@ -1,5 +1,6 @@
 """Specification sources, combined reading view and provenance boundaries."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -213,8 +214,20 @@ def test_candidate_preview_uses_only_exact_evidence(tmp_path: Path) -> None:
     (evidence / "manifest.json").write_text(
         json.dumps({"step": step, "source_sha": source, "result": "passed"})
     )
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8A"
+        "AwMCAO+a/V0AAAAASUVORK5CYII="
+    )
+    variants = evidence / "examples/configured_body"
+    variants.mkdir(parents=True)
+    for name in ("preview-medium.png", "preview-small.png"):
+        (variants / name).write_bytes(png)
     out = tmp_path / "preview"
     render_preview(ROOT, out, source, "owner/repo", evidence=evidence, run_id=123)
+    config = out / "specifications/features/configuration"
+    assert (config / "preview-medium.png").read_bytes() == png
+    assert (config / "preview-small.png").read_bytes() == png
+    assert "forge-variant-previews" in (config / "index.md").read_text()
     page = out / "specifications/primitives3d/box/index.md"
     rendered = page.read_text(encoding="utf-8")
     assert "TEST-BOX-NATIVE-GEOMETRY" in rendered
@@ -231,6 +244,7 @@ def test_candidate_preview_uses_only_exact_evidence(tmp_path: Path) -> None:
     assert "| passed |" not in rendered
     assert "no executed test evidence" in rendered
     assert "actions/runs/123" not in (stale / "_index.md").read_text(encoding="utf-8")
+    assert not (stale / "specifications/features/configuration/preview-medium.png").exists()
 
 
 def test_shell_and_hole_pages_use_existing_api_and_geometry(tmp_path: Path) -> None:

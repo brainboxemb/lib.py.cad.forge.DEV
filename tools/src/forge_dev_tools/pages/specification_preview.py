@@ -55,7 +55,11 @@ def render_preview(
     # Local run paths are not published build-branch links.
     for op in data["operations"]:
         op["evidence"] = {}
-        if observed is not None and evidence is not None and manifest["result"] == "passed":
+        if (
+            observed is not None
+            and evidence is not None
+            and manifest["result"] == "passed"
+        ):
             _copy_size_previews(op, evidence, output)
     _modeling_pages(output, data)
     lines = [
@@ -80,7 +84,7 @@ def _copy_size_previews(
     names = ("preview-medium.png", "preview-small.png")
     sources = [evidence / "examples/configured_body" / name for name in names]
     if not all(
-        path.is_file() and path.read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+        path.is_file() and path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
         for path in sources
     ):
         return

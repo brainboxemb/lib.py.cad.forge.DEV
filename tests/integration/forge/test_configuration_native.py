@@ -376,7 +376,7 @@ def test_public_configured_body_example(
             preview = backend.screenshot(
                 view="iso", width=720, height=540, grid=False, axes=False
             )
-            assert preview.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+            assert preview.startswith(b"\x89PNG\r\n\x1a\n")
             (output / f"preview-{row.lower()}.png").write_bytes(preview)
             if row == "Medium":
                 (output / "preview.png").write_bytes(preview)
