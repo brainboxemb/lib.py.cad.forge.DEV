@@ -373,6 +373,13 @@ def test_public_configured_body_example(
             result = query(backend, "config.activate", {"row": row})
             assert result["errors"] == [] and result["matches"]
             _verify_size_table(backend, size)
+            preview = backend.screenshot(
+                view="iso", width=720, height=540, grid=False, axes=False
+            )
+            assert preview.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+            (output / f"preview-{row.lower()}.png").write_bytes(preview)
+            if row == "Medium":
+                (output / "preview.png").write_bytes(preview)
         (body,) = backend.measure()
         backend.save(output / "restored.sc")
         write_model_evidence(output, model, execution, body, backend)

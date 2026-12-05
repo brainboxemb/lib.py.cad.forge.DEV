@@ -73,3 +73,17 @@ prepared. Rebase the presentation candidate onto dev 1597f3dd, retaining
 all newly accepted S95 source, API, tests and formal records. The only
 original overlap was branch-local build.yml, now selecting step0095.
 No accepted source or history is rewritten.
+
+## Practical result imagery
+
+The local reading-layout review exposed an oversized title gap and clipped
+long code lines. Shorten the display title, keep the example source exact,
+wrap the highlighted code and use a left-aligned reading title. The existing
+Configuration native size-table test now captures Medium and Small immediately
+after their already qualified saved-row activation and geometric measurement.
+Two screenshot commands, no new CAD sessions or changed geometry assertions.
+The existing preview.png is the restored Medium capture. Show the pair only
+when both actual PNGs exist at the exact published source/run; retain the
+same-scale dimensional illustration as a separately labeled diagram. The PR
+preview copies the two PNGs into its local page bundle only from validated
+exact-run evidence. No fabricated native preview on a source-only page.

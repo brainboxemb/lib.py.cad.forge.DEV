@@ -618,12 +618,20 @@ class SiteGenerator:
                     if target in evidence:
                         artifacts[label] = self._link(build, target)
                 example["artifacts"] = artifacts
+                raw = self._repo.replace(
+                    "https://github.com/", "https://raw.githubusercontent.com/"
+                ).removesuffix("/blob")
                 if prefix + "preview.png" in evidence:
-                    raw = self._repo.replace(
-                        "https://github.com/", "https://raw.githubusercontent.com/"
-                    ).removesuffix("/blob")
                     target = quote(prefix + "preview.png", safe="/")
                     example["preview"] = f"{raw}/{build}/{target}"
+                variants = ("preview-medium.png", "preview-small.png")
+                if filename == "examples/configured_body/model.py" and all(
+                    prefix + name in evidence for name in variants
+                ):
+                    example["variant_previews"] = [
+                        f"{raw}/{build}/{quote(prefix + name, safe='/')}"
+                        for name in variants
+                    ]
         return data
 
     def _matches_step(
@@ -925,7 +933,16 @@ def _family_reading_view(
                     "",
                 ]
             )
-        if example.get("preview"):
+        if variants := example.get("variant_previews"):
+            if len(variants) == 2:
+                args = " ".join(json.dumps(url) for url in variants)
+                lines.extend(
+                    [
+                        f"{{{{< forge-variant-previews {args} >}}}}",
+                        "",
+                    ]
+                )
+        elif example.get("preview"):
             url = example["preview"]
             lines.extend([f"![Native model preview]({url})", ""])
     lines.extend(

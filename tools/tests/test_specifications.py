@@ -74,6 +74,7 @@ def test_configuration_reader_starts_with_exact_example(tmp_path: Path) -> None:
     assert 'forge-record "ver-config-unrelated-parameter"' in page
     assert "Evidence: **Mapping unavailable**." in page
     assert "### Reject unrelated parameters" not in page
+    assert "forge-variant-previews" not in page
 
 
 @pytest.mark.parametrize(

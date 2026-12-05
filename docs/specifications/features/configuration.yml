@@ -1,4 +1,4 @@
-title: Model configurations and feature suppression
+title: Model configurations
 guide:
   overview: >
     Use one parametric model for multiple sizes or options. A configuration is

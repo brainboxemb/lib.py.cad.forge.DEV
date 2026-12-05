@@ -158,3 +158,31 @@ html.dark .forge-status-failed { background: #4c2226; color: #ffb9b9; }
   .forge-record-owner { grid-column: 2; grid-row: 2; }
   .forge-record .forge-status { grid-column: 3; grid-row: 1 / span 2; }
 }
+
+/* Give the reading task the available space instead of the default hero gap. */
+main:has(.forge-record) > h1 {
+  text-align: left !important; font-size: 2.15rem; line-height: 1.18;
+  font-weight: 650; letter-spacing: -.025em;
+}
+main:has(.forge-record) > h1 + div { margin-bottom: 1.25rem !important; }
+.content:has(.forge-record) > h2 { margin-top: 1.8rem; }
+.forge-size-code pre, .forge-size-code pre code,
+.forge-size-code .chroma .line, .forge-size-code .chroma .cl {
+  white-space: pre-wrap !important; overflow-wrap: anywhere;
+}
+.forge-size-code .highlight .chroma .line { display: block; }
+.forge-size-code .highlight { min-width: 0; }
+.forge-record > summary::before { content: "▸" !important; }
+.forge-record[open] > summary::before { content: "▾" !important; }
+.forge-record > summary::marker { content: ""; }
+.forge-native-variants {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem; margin: 1rem 0;
+}
+.forge-native-variants figure { margin: 0; min-width: 0; }
+.forge-native-variants img { width: 100%; border: 1px solid var(--cad-line); border-radius: 8px; }
+.forge-native-variants figcaption { color: var(--cad-muted); font-size: .82rem; }
+@media (max-width: 680px) {
+  main:has(.forge-record) > h1 { font-size: 1.65rem; }
+  .forge-native-variants { grid-template-columns: 1fr; }
+}
