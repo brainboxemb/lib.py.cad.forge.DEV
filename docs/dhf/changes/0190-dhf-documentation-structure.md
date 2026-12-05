@@ -69,3 +69,9 @@ link repository-relative references back to their controlled source. The
 existing Development plan route remains available but links to the current
 non-normative plan rather than publishing its working prose. Legacy snapshots
 retain their original rendering behavior. Reject simultaneous old/new sources.
+
+Independent S95 JUnit comparison found four original archive tooling case
+IDs were renamed by an added layout parameter. Retain the original test
+function and its two parameters; add a separate DHF function with the same
+shared assertion body. No original assertion or historical test identity
+change is intended. Requalify and compare the actual inventory.

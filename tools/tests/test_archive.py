@@ -10,10 +10,29 @@ from forge_dev_tools import archive
 from forge_dev_tools.archive import archive_accepted, maintenance_entries, verify_legacy
 
 
-@pytest.mark.parametrize("dhf", [False, True], ids=["legacy", "dhf"])
 @pytest.mark.parametrize("targeted_checkout", [False, True])
 @pytest.mark.parametrize("parked", [False, True])
 def test_archive_exact_source_and_evidence(
+    tmp_path: Path,
+    targeted_checkout: bool,
+    parked: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _check_archive(tmp_path, targeted_checkout, parked, False, monkeypatch)
+
+
+@pytest.mark.parametrize("targeted_checkout", [False, True])
+@pytest.mark.parametrize("parked", [False, True])
+def test_archive_dhf_exact_source_and_evidence(
+    tmp_path: Path,
+    targeted_checkout: bool,
+    parked: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _check_archive(tmp_path, targeted_checkout, parked, True, monkeypatch)
+
+
+def _check_archive(
     tmp_path: Path,
     targeted_checkout: bool,
     parked: bool,
