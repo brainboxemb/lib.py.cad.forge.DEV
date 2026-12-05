@@ -100,3 +100,18 @@ or generating speculative tutorials. Older snapshots without authored guide
 metadata have no invented walkthroughs or broken navigation. The family page
 also shows its snapshot and qualification status before the example. This
 preserves the distinction between the user's reading journey and DHF ownership.
+
+## Rendered-link regression
+
+Independent inspection of actual Hugo artifact 15929104886 checked 1,195
+internal candidate specification links. It found 149 unresolved fragments
+pointing to 43 distinct backend contract anchors across all 19 families.
+The nested anchor shortcode is rendered as raw HTML inside the backend
+Markdown disclosure; Goldmark correctly strips it under the existing safe
+HTML policy. Preserve the stable BKS IDs using explicit Markdown heading
+anchors within the collapsed technical section (not extra visible headings).
+Do not enable unsafe HTML. Add a dependency-free rendered HTML link audit
+for candidate specification and Modeling Guide pages, checking internal
+page paths, fragments and duplicate IDs. Keep this check at Pages rendering,
+not as an additional CAD execution gate. Existing VER and SPEC anchors and
+exact source links remain unchanged.

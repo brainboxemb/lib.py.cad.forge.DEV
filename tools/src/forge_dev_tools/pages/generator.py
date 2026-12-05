@@ -1044,8 +1044,7 @@ def _family_reading_view(
     if data.get("qualification"):
         lines.extend(
             [
-                f"Snapshot **{_cell(data['step'])}** · "
-                f"{_cell(data['qualification'])}",
+                f"Snapshot **{_cell(data['step'])}** · {_cell(data['qualification'])}",
                 "",
             ]
         )
@@ -1146,19 +1145,24 @@ def _family_reading_view(
             [
                 '{{< forge-details "Backend specification — how the contract is realized" >}}',
                 "",
-                "| Backend / contract | Required behavior |",
-                "| --- | --- |",
             ]
         )
         for item in backends:
             title = f"{_cell(item['backend'])} · {_spec_title(item)}"
             anchor = item["id"].lower()
-            label = f'{{{{< forge-anchor "{anchor}" {json.dumps(title, ensure_ascii=False)} >}}}}'
-            lines.append(
-                f"| {label} | {_cell(item['statement'])} "
-                f"Realizes: {_spec_refs(item['realizes'], spec_ids)} |"
+            # RenderString strips nested raw HTML when unsafe HTML is disabled.
+            # A Markdown heading retains the exact fragment inside the disclosure.
+            lines.extend(
+                [
+                    f"#### {title} {{#{anchor}}}",
+                    "",
+                    _cell(item["statement"]),
+                    "",
+                    "Realizes: " + _spec_refs(item["realizes"], spec_ids),
+                    "",
+                ]
             )
-        lines.extend(["", "{{< /forge-details >}}", ""])
+        lines.extend(["{{< /forge-details >}}", ""])
     lines.extend(
         [
             "## Verification evidence",

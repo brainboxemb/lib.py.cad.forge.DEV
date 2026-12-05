@@ -47,6 +47,7 @@ def test_exact_candidate_evidence_renders_combined_page_and_matrix(
     assert "API definition — signatures, parameters and examples" in page
     assert page.index("## Shell") < page.index("## Expected behavior")
     assert "[`BKS-SC-SHELL`](#bks-sc-shell)" in page
+    assert "#### solidcraft · Shell {#bks-sc-shell}" in page
     matrix = (tmp_path / "specifications/verification-matrix/index.md").read_text(
         encoding="utf-8"
     )

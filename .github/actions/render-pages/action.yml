@@ -45,6 +45,8 @@ runs:
           --repository "$GITHUB_REPOSITORY" "${args[@]}"
     - name: Render all evidence lanes
       shell: bash
+      env:
+        PYTHONPATH: tools/src
       run: |
         hugo --source site --contentDir "$GITHUB_WORKSPACE/build/site/content" --destination "$GITHUB_WORKSPACE/build/site/public"
         test -f build/site/public/index.html
@@ -53,6 +55,16 @@ runs:
         grep -Fq 'Development' build/site/public/dev/index.html
         if [[ -f build/site/content/candidate-specification-preview/_index.md ]]; then
           test -f build/site/public/candidate-specification-preview/specifications/index.html
+          python -m forge_dev_tools.pages.link_audit \
+            --root build/site/public \
+            --subtree candidate-specification-preview/specifications \
+            --base-path "/${GITHUB_REPOSITORY#*/}/"
+          if [[ -d build/site/public/candidate-specification-preview/modeling-guide ]]; then
+            python -m forge_dev_tools.pages.link_audit \
+              --root build/site/public \
+              --subtree candidate-specification-preview/modeling-guide \
+              --base-path "/${GITHUB_REPOSITORY#*/}/"
+          fi
           box=build/site/public/candidate-specification-preview/specifications/primitives3d/box/index.html
           if [[ -f "$box" ]]; then
             grep -Fq 'SPEC-BOX-GEOMETRY' "$box"
