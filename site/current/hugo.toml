@@ -1,5 +1,5 @@
-baseURL = "https://brainboxemb.github.io/lib.py.cad.forge.DEV/"
-title = "Forge DEV"
+baseURL = "https://brainboxemb.github.io/lib.py.cad.cbpf/"
+title = "CBPF"
 defaultContentLanguage = "en"
 enableRobotsTXT = false
 
@@ -23,7 +23,7 @@ enableRobotsTXT = false
 
 [[menu.main]]
   name = "Repository"
-  url = "https://github.com/brainboxemb/lib.py.cad.forge.DEV"
+  url = "https://github.com/brainboxemb/lib.py.cad.cbpf"
   weight = 4
 
 [[menu.main]]

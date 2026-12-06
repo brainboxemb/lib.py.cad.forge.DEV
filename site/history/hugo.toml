@@ -1,4 +1,4 @@
-title = "Forge history"
+title = "CBPF history"
 defaultContentLanguage = "en"
 enableRobotsTXT = false
 disableKinds = ["RSS"]
@@ -16,10 +16,10 @@ disableKinds = ["RSS"]
 
 [[menu.main]]
   name = "Current stable documentation"
-  url = "https://brainboxemb.github.io/lib.py.cad.forge.DEV/"
+  url = "https://brainboxemb.github.io/lib.py.cad.cbpf/"
   weight = 2
 
 [[menu.main]]
   name = "Current development documentation"
-  url = "https://brainboxemb.github.io/lib.py.cad.forge.DEV/dev/"
+  url = "https://brainboxemb.github.io/lib.py.cad.cbpf/dev/"
   weight = 3
