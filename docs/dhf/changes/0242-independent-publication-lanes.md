@@ -65,3 +65,16 @@ remains mandatory. This is a working checkpoint, not final retrospective.
 
 Number 0242 supersedes the draft-only 0240 designation to avoid a collision
 with the accepted S109 sheet-cut change. No accepted record was renumbered.
+
+## Live test-lane guard correction
+
+Main and dev bootstrap merged in #553/#554. Live stable publication passed
+47670756009. Test render 47670959165 succeeded but its publish-lane job was
+skipped because the intentionally skipped publish-documents ancestor causes
+the implicit Actions success() condition to fail. The overall run therefore
+reported success without /test/ output. Explicitly evaluate the two direct
+required job results (verify-publisher and render-lane) with always(), retaining
+the trusted main and workflow_dispatch guards. Neither failed nor skipped
+required job may publish. Verify the YAML contract with existing workflow
+regression tests, then actual test publication and unaffected other lanes.
+No CAD step, privilege change or additional permanent workflow.
