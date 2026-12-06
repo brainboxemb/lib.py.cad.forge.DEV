@@ -156,7 +156,6 @@ legacy:
   - test_rounded_contour_native.py
   - test_signed_extrusion_hole_native.py
   - test_sketch_native.py
-  - test_sketch_patterns_native.py
   - test_slot_family_native.py
   - test_solidcraft.py
   - test_solidcraft_plate_composition_native.py

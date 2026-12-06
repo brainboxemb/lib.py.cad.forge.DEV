@@ -48,6 +48,8 @@ verifications:
     criteria:
       - Sixteen native hole commands target one receiver with ordered directions and no solid.combine.
       - Closed body bounds, independent analytic volume and four cylinder locations match expectations.
+      - Sixteen observed cylindrical surfaces form four seats, each with the expected head, bore and two relief radii; four countersink cones have a 45 degree half-angle and the independently expected axial apex positions.
+      - Each radius group and the cones have two X-axis and two Z-axis surfaces at the four independently expected transverse centers; compare coordinates, radii, axis components and angles with absolute tolerance 1e-6 in their corresponding units.
       - Geometry remains correct after eight sequential saved parameter changes.
   - id: VER-SC-HOLE-PUBLIC-EXAMPLE
     verifies: [BKS-SC-HOLE-ORDERED-NATIVE]

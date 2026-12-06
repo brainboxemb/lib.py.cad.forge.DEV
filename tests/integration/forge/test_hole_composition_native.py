@@ -25,7 +25,7 @@ from cbpf.ir.model import ModelIR
 def test_native_composed_seat_on_orthogonal_arms(native_case, native_query):
     """Given: A reusable four-hole seat on two perpendicular support arms.
     When: Apply four seats, reopen the model and edit eight inputs in turn.
-    Then: The receiver, hole directions, bounds, volume and bore centers agree.
+    Then: Receiver, directions, bounds, volume and seat surfaces agree.
     """
     output, command = native_case("hole_composition_seats")
     wall = Parameter("wall_mm", 12)
@@ -168,15 +168,50 @@ def _verify_seats(
         30 * (140 * wall + wall**2) - 4 * removed, abs=1e-4, rel=0
     )
     faces = query(backend, "model.faces", {"body": "Support"})["faces"]
-    cylinders = [
-        f["cylinder"]
-        for f in faces
-        if f.get("cylinder") and f["cylinder"]["radius"] == pytest.approx(b)
-    ]
+    all_cylinders = [face["cylinder"] for face in faces if face.get("cylinder")]
+    cylinders = [c for c in all_cylinders if c["radius"] == pytest.approx(b)]
     assert len(cylinders) == 4
     for bolt in (first, first + spacing):
         assert any(c["origin"][:2] == pytest.approx((bolt, y)) for c in cylinders)
         assert any(c["origin"][1:] == pytest.approx((y, -bolt)) for c in cylinders)
+
+    # Each seat has a head, bore and two relief cylinders, plus one cone.
+    assert len(all_cylinders) == 16
+    for radius in (r, b, r + relief, b + relief):
+        matching = [
+            c
+            for c in all_cylinders
+            if c["radius"] == pytest.approx(radius, abs=1e-6, rel=0)
+        ]
+        _verify_seat_centers(matching, "origin", first, spacing, y)
+
+    cones = [face["cone"] for face in faces if face.get("cone")]
+    _verify_seat_centers(cones, "apex", first, spacing, y)
+    for cone in cones:
+        assert cone["half_angle_deg"] == pytest.approx(45, abs=1e-6, rel=0)
+        # A 45-degree half-angle places the apex one head radius past
+        # the recessed head plane, measured along the drilling axis.
+        if abs(cone["axis"][0]) == pytest.approx(1, abs=1e-6, rel=0):
+            assert cone["apex"][0] == pytest.approx(-wall + recess + r, abs=1e-6, rel=0)
+        else:
+            assert cone["apex"][2] == pytest.approx(wall - recess - r, abs=1e-6, rel=0)
+
+
+def _verify_seat_centers(surfaces, point_key, first, spacing, y):
+    """Match one surface per seat using axis and transverse coordinates."""
+    assert len(surfaces) == 4
+    x_axis, z_axis = [], []
+    for surface in surfaces:
+        axis = tuple(abs(value) for value in surface["axis"])
+        point = surface[point_key]
+        assert point[1] == pytest.approx(y, abs=1e-6, rel=0)
+        if axis == pytest.approx((1, 0, 0), abs=1e-6, rel=0):
+            x_axis.append(point[2])
+        else:
+            assert axis == pytest.approx((0, 0, 1), abs=1e-6, rel=0)
+            z_axis.append(point[0])
+    assert sorted(x_axis) == pytest.approx([-first - spacing, -first], abs=1e-6, rel=0)
+    assert sorted(z_axis) == pytest.approx([first, first + spacing], abs=1e-6, rel=0)
 
 
 def _edit(backend, query, name, value):

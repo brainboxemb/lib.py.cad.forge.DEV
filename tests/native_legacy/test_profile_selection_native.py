@@ -30,6 +30,9 @@ def test_grid_selection(method, holes):
     with forge:
         result = forge.execute(model)
         (before,) = forge.measure()
+        assert before.closed
+        assert before.minimum == pytest.approx((-350, -270, -7.5), abs=1e-6, rel=0)
+        assert before.maximum == pytest.approx((350, 270, 7.5), abs=1e-6, rel=0)
         assert before.volume_mm3 == pytest.approx(
             700 * 540 * 15 - holes * math.pi * 100 * 15
         )
@@ -45,6 +48,9 @@ def test_grid_selection(method, holes):
         )
         assert changed["errors"] == []
         (after,) = fresh.measure()
+        assert after.closed
+        assert after.minimum == pytest.approx((-425, -270, -7.5), abs=1e-6, rel=0)
+        assert after.maximum == pytest.approx((425, 270, 7.5), abs=1e-6, rel=0)
         assert after.volume_mm3 == pytest.approx(
             850 * 540 * 15 - holes * math.pi * 100 * 15
         )
@@ -86,6 +92,10 @@ def test_exact_nested_points(region):
         before = forge.measure()
         assert all(body.closed for body in before)
         assert sum(b.volume_mm3 for b in before) == pytest.approx(_volume(region, 8))
+        (body,) = before
+        x, y = (4, 4) if region == "inside" else (30, 20)
+        assert body.minimum == pytest.approx((-x, -y, 0), abs=1e-6, rel=0)
+        assert body.maximum == pytest.approx((x, y, 10), abs=1e-6, rel=0)
         forge.save(output / "model.sc")
         forge.screenshot(output / "preview.png")
     fresh = Forge()
@@ -100,6 +110,10 @@ def test_exact_nested_points(region):
         after = fresh.measure()
         assert all(body.closed for body in after)
         assert sum(b.volume_mm3 for b in after) == pytest.approx(_volume(region, 12))
+        (body,) = after
+        x, y = (6, 6) if region == "inside" else (30, 20)
+        assert body.minimum == pytest.approx((-x, -y, 0), abs=1e-6, rel=0)
+        assert body.maximum == pytest.approx((x, y, 10), abs=1e-6, rel=0)
         fresh.save(output / "edited.sc")
     (output / "ir.json").write_text(json.dumps(model.to_dict(), indent=2))
     (output / "execution.json").write_text(

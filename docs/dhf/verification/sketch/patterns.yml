@@ -85,7 +85,7 @@ verifications:
       - "Each raises ForgeError."
   - id: VER-SKPAT-NATIVE-SAVED-EXAMPLES
     verifies: [SPEC-SKPAT-COUNTS, SPEC-SKPAT-MIRROR, SPEC-SKPAT-SAVED]
-    owner: native.legacy
+    owner: integration.forge
     method: "Execute four documented circle-seed examples and inspect reopened and edited models."
     criteria:
       - "Each example matches expected IR, yields correct closed cut volume, profile count and radius; reopened centers are unchanged and each saved edit has the expected count and volume."
@@ -93,19 +93,19 @@ verifications:
       - "Exact initial and edited centers match the 9 by 7 to 11 by 7 grid at 76 mm pitch, four to six equally spaced points on a 30 mm radius, and mirror pairs at Y = ±20 mm and ±25 mm."
   - id: VER-SKPAT-NATIVE-SUPPRESSION
     verifies: [SPEC-SKPAT-SUPPRESSION, BKS-SC-SKPAT-SUPPRESSION]
-    owner: native.legacy
+    owner: integration.forge
     method: "Suppress two generated circles, reopen, grow, shrink and reenable construction curves."
     criteria:
       - "Two expected suppressed positions and IDs survive the tested edits; closed cut volumes agree before and after each edit and reenabling all circles restores the full count."
   - id: VER-SKPAT-NATIVE-UNEQUAL-PITCH
     verifies: [SPEC-SKPAT-COUNTS, SPEC-SKPAT-ALIGNMENT]
-    owner: native.legacy
+    owner: integration.forge
     method: "Execute a 9 by 7 circle grid with 76 and 70 mm pitches."
     criteria:
       - "The exact 63 center positions and closed cut volume match independent expected geometry."
   - id: VER-SKPAT-NATIVE-QUADRANTS
     verifies: [SPEC-SKPAT-MIRROR, SPEC-SKPAT-SAVED]
-    owner: native.legacy
+    owner: integration.forge
     method: "Mirror a circle into four quadrants and edit the saved X parameter."
     criteria:
       - "Exactly four expected centers, unchanged curve IDs and independent closed cut volume agree before and after the edit."

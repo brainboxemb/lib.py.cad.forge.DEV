@@ -1,5 +1,5 @@
 schema: 1
-branch: issue/374-step0111-test-infrastructure
+branch: issue/374-native-oracle-strengthening
 steps: [step0111]
 layers: [static, unit, integration]
 run_strategy: fail-fast

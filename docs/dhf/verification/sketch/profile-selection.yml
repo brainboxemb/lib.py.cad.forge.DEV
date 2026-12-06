@@ -29,12 +29,14 @@ verifications:
     method: "Execute both select and exclude examples, reopen and increase plate width from 70 to 85 cm."
     criteria:
       - "Expected IR agrees and material volume proves two or 61 cut disks respectively both before and after the edit. The measured result does not independently establish each boundary identity."
+      - "One closed body has bounds (-350,-270,-7.5) to (350,270,7.5) mm initially and (-425,-270,-7.5) to (425,270,7.5) mm after the edit, with absolute tolerance 1e-6 mm."
   - id: VER-PROFSEL-NATIVE-NESTED-POINTS
     verifies: [SPEC-PROFSEL-POINT, BKS-SC-PROFSEL-POINT]
     owner: native.legacy
     method: "Execute outer, inner and combined nested point selections and edit the saved circle diameter."
     criteria:
       - "Expected IR, closed bodies and total independent material volumes agree for all three regions at both diameters."
+      - "Exactly one body spans Z = 0 to 10 mm; inside XY bounds are ±4 mm initially and ±6 mm after the edit, while outside and both retain X = ±30 mm and Y = ±20 mm, with absolute tolerance 1e-6 mm."
   - id: VER-PROFSEL-INVALID-GRID
     verifies: [SPEC-PROFSEL-VALIDATION]
     owner: unit.frontend
@@ -46,4 +48,4 @@ verifications:
     owner: integration.forge
     method: "Observe selected boundary identities across grid growth and deletion of a selected curve."
     criteria:
-      - "Initial selected IDs match independently observed positions and remain fixed during growth; deletion behavior is explicitly characterized. No existing mapped test proves these identity and deletion criteria."
+      - "Initial selected IDs match independently observed positions and remain fixed during growth; deleting one selected curve produces an explicit parameter-change or feature error rather than silent reselection."
