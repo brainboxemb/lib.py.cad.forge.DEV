@@ -158,8 +158,15 @@ def test_direct_scope_keeps_explicit_change_and_debug_relationships(
     focused = context_query(query, scope="direct")
     assert [row["id"] for row in focused["specifications"]] == [query]
     assert not focused["backends"]
-    assert [row["id"] for row in focused["verifications"]] == ["VER-BOX-API-DIMENSIONS"]
-    assert [row["id"] for row in focused["tests"]] == ["TEST-BOX-API-DIMENSIONS"]
+    assert {row["id"] for row in focused["verifications"]} == {
+        "VER-BOX-API-DIMENSIONS",
+        "VER-BOX-API-INTENT",
+        "VER-BOX-SYMBOLIC-DIMENSIONS",
+    }
+    assert {row["id"] for row in focused["tests"]} == {
+        "TEST-BOX-API-DIMENSIONS",
+        "TEST-BOX-API-INTENT",
+    }
     assert [row["id"] for row in focused["api"]] == ["primitives3d.box"]
     assert any("omits broader" in warning for warning in focused["warnings"])
     a = render_context(full, "md-grouped")
@@ -168,7 +175,12 @@ def test_direct_scope_keeps_explicit_change_and_debug_relationships(
     case = context_query("TEST-BOX-NATIVE-GEOMETRY", scope="direct")
     assert [row["id"] for row in case["tests"]] == ["TEST-BOX-NATIVE-GEOMETRY"]
     assert [row["id"] for row in case["verifications"]] == ["VER-BOX-NATIVE-GEOMETRY"]
-    assert [row["id"] for row in case["specifications"]] == ["SPEC-BOX-GEOMETRY"]
+    assert {row["id"] for row in case["specifications"]} == {
+        "SPEC-BOX-GEOMETRY",
+        "SPEC-BOX-AXES",
+        "SPEC-BOX-ORIGIN",
+        "SPEC-BOX-UNITS",
+    }
     with capsys.disabled():
         print(
             f"Direct scope {query}: family={len(a.encode())}, direct={len(b.encode())} bytes"

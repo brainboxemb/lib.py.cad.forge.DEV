@@ -1,7 +1,18 @@
 backend: solidcraft
 specifications:
   - id: BKS-SC-BOX-PLACEMENT
-    realizes: [SPEC-BOX-GEOMETRY, SPEC-BOX-ANCHOR]
+    title: Literal corner placement
+    realizes: [SPEC-BOX-GEOMETRY, SPEC-BOX-AXES, SPEC-BOX-ANCHOR-ORIGIN]
     statement: >
-      Map the Forge bounds datum to native corner-based placement.
-      Preserve dimension dependencies in the native coordinate expressions.
+      For literal dimensions and a literal resolved center, the SolidCraft
+      adapter shall supply the minimum XYZ corner to solid.box, calculated
+      by subtracting half of each dimension from its corresponding
+      center coordinate.
+  - id: BKS-SC-BOX-SYMBOLIC-PLACEMENT
+    title: Symbolic center placement
+    realizes: [SPEC-BOX-PARAMETRIC, SPEC-BOX-ANCHOR]
+    statement: >
+      When a dimension or resolved center coordinate is symbolic, the
+      SolidCraft adapter shall use the solid.box center representation
+      and retain the authored parameter dependencies in native dimension
+      and center expressions.

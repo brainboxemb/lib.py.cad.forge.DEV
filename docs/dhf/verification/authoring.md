@@ -5,6 +5,66 @@ canonical source for actual signatures, types, defaults and usage, automatically
 included in the combined family reading view. Do not duplicate those definitions
 in verification files. See [the architecture](../architecture/traceability.md).
 
+## Engineering writing standard
+
+Every functional SPEC clause shall use clear engineering English and state
+one independently verifiable mandatory behavior. Use the same rule for
+system requirements and backend-specific BKS clauses.
+
+- Give each SPEC, BKS and VER an explicit concise title using the existing
+  title field. Use meaningful reader-facing words, not an abbreviation
+  inferred from an internal ID. The stable ID remains traceable.
+- State the subject, the relevant conditions and the observable result.
+  Use "shall" for mandatory behavior; reserve "may" for permitted choices.
+- Separate successful operation, input domain, error handling and
+  distinct placement or edit behavior when they require different proof.
+- Use defined technical terms, units and a stated comparison rule.
+  Reference a shared definition instead of repeating it inconsistently.
+- Specify the diagnostic code and affected input for rejected requests
+  where the public contract defines them.
+- Keep the functional obligation independent of the CAD backend. Put
+  native commands, algorithms and implementation choices in BKS or design.
+- Keep IDs stable. Link meaningful parent REQ IDs and independent VER
+  acceptance criteria. Do not invent a link or mark a result as passed
+  because the implementation appears correct.
+- Write the acceptance method and expected values before the test.
+  Use the cheapest reliable verification layer. Record missing coverage
+  explicitly rather than weakening the requirement or its proof.
+
+Specific, measurable, achievable and relevant behavior is required. Delivery
+dates belong in the plan or change acceptance, not in an enduring geometry
+contract. A sentence using "shall" is not sufficient by itself.
+
+### Shared terminology
+
+| Term | Definition |
+| --- | --- |
+| Local coordinate system | Coordinate system in which an object's geometry is defined before placement. |
+| Owning coordinate system | Coordinate system relative to which that object is placed. For an independent unplaced object this is the model coordinate system. |
+| Bounds | Minimum and maximum coordinates of geometry along the stated Cartesian axes. |
+| Anchor | A reference point selecting the minimum, midpoint or maximum of the bounds along each stated axis. |
+| Literal dimension | A numerical length supplied directly, without a parameter dependency. |
+| Symbolic dimension | A length expression retaining a dependency on one or more named model parameters. |
+| Canonical length | A length expressed internally in millimeters; parameter display units may be converted. |
+| Closed solid | A solid body with a closed boundary enclosing volume. |
+| Acceptance tolerance | Maximum permitted difference between an independently expected value and a measured value for a stated verification. |
+
+State a numeric comparison rule in the VER, including units and absolute
+or relative tolerance as applicable. A tolerance used by one test is not a
+general modeling limit. Do not invent a minimum feasible feature size or a
+universal backend tolerance where none has been established. A valid input
+domain does not guarantee that arbitrarily small geometry can be realized.
+
+### Example: an independently verifiable obligation
+
+**SPEC-BOX-ORIGIN:** Without an explicit anchor, the Box shall use its
+geometric center as its local origin.
+
+**Verification:** Evaluate an unplaced 60 × 40 × 10 mm Box. Compare
+independently measured minimum (-30, -20, -5) mm and maximum (30, 20, 5) mm
+with the stated bounds acceptance tolerance. This is separate from checking
+invalid dimensions or parametric edits.
+
 ## Author in this order
 
 1. Read the accepted change and existing public contract; choose or refine a
