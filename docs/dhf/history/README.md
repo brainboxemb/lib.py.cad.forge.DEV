@@ -12,11 +12,11 @@ requirements, specifications or implementation instructions.
   [repository migration history](../../notes/archive/migrations/README.md):
   non-product maintenance records outside the DHF.
 
-The machine-readable snapshots.json and s82/s83 equivalence records remain
-at their existing compatibility paths until the owning archive/build/Pages
-modules migrate them. They are technical migration records, not DHF narrative,
-and must not be edited or regenerated as part of this documentation change.
-The index covers step0000–step0082 only; subsequent accepted steps use Git tags.
+The byte-identical technical migration records live with their owners:
+[archive register](../../../modules/archive/data/legacy-snapshots.json) and
+[build migration proofs](../../../modules/build/data/migrations/README.md).
+The archive register covers step0000–step0082 only; subsequent accepted
+steps use Git tags. Immutable historical checkouts retain their old paths.
 
 Original pre-relocation paths are preserved in the
 [pinned documentation tree](https://github.com/brainboxemb/lib.py.cad.cbpf/tree/14fa447be7728a6d2cd9d804008de0649f546e36/docs).

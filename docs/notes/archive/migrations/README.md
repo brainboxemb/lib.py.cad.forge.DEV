@@ -2,6 +2,6 @@
 
 - [Git history repair, 2026-12-05](development-history-repair-20261205.md)
 
-The legacy machine-readable archive index and migration equivalence records
-remain in their existing compatibility paths until a separately qualified
-module-owner migration. Do not modify their contents or immutable tags.
+The machine-readable [legacy archive index](../../../../modules/archive/data/legacy-snapshots.json)
+and [migration equivalence proofs](../../../../modules/build/data/migrations/README.md)
+belong to their owning modules. Do not modify their contents or immutable tags.

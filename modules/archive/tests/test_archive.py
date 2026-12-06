@@ -18,7 +18,9 @@ def test_archive_exact_source_and_evidence(
     parked: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _check_archive(tmp_path, targeted_checkout, parked, False, monkeypatch)
+    _check_archive(
+        tmp_path, targeted_checkout, parked, "docs/history/snapshots.json", monkeypatch
+    )
 
 
 @pytest.mark.parametrize("targeted_checkout", [False, True])
@@ -29,14 +31,51 @@ def test_archive_dhf_exact_source_and_evidence(
     parked: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _check_archive(tmp_path, targeted_checkout, parked, True, monkeypatch)
+    _check_archive(
+        tmp_path,
+        targeted_checkout,
+        parked,
+        "docs/dhf/history/snapshots.json",
+        monkeypatch,
+    )
+
+
+@pytest.mark.parametrize("targeted_checkout", [False, True])
+@pytest.mark.parametrize("parked", [False, True])
+def test_archive_module_index_exact_source_and_evidence(
+    tmp_path: Path,
+    targeted_checkout: bool,
+    parked: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _check_archive(
+        tmp_path,
+        targeted_checkout,
+        parked,
+        "modules/archive/data/legacy-snapshots.json",
+        monkeypatch,
+    )
+
+
+def test_archive_index_rejects_missing_or_multiple_paths(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="exactly one legacy snapshot index"):
+        verify_legacy(tmp_path)
+    for path in (
+        "docs/dhf/history/snapshots.json",
+        "modules/archive/data/legacy-snapshots.json",
+    ):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True)
+        target.write_text("{}")
+    with pytest.raises(ValueError, match="exactly one legacy snapshot index"):
+        verify_legacy(tmp_path)
 
 
 def _check_archive(
     tmp_path: Path,
     targeted_checkout: bool,
     parked: bool,
-    dhf: bool,
+    index_path: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     step_name = "step0003" if parked else "step0002"
@@ -73,8 +112,7 @@ def _check_archive(
     git("branch", "archive/steps", parent)
     git("rm", "-r", "step0000", "step0001")
     (repo / "step.txt").write_text(f"{step_name}\n")
-    docs = repo / ("docs/dhf" if dhf else "docs")
-    index = docs / "history/snapshots.json"
+    index = repo / index_path
     index.parent.mkdir(parents=True)
     index.write_text(
         json.dumps(

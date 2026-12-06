@@ -26,7 +26,7 @@ Start with the [documentation map](docs/README.md). It distinguishes controlled 
 
 The repository contains one active Python package in `src/cbpf`, with tests, examples, API contracts and runtime configuration at the root. Install with `python -m pip install .`. The current milestone is recorded in `step.txt`.
 
-Historical steps are immutable source snapshots on `archive/steps`, tagged `snapshot/stepXXXX`; see the [snapshot index](docs/dhf/history/snapshots.json). Normal qualification uses only the active source. Historical maintenance is a separate operation. Stable promotion to main remains reviewed.
+Historical steps are immutable source snapshots on `archive/steps`, tagged `snapshot/stepXXXX`; see the [legacy snapshot index](modules/archive/data/legacy-snapshots.json). Normal qualification uses only the active source. Historical maintenance is a separate operation. Stable promotion to main remains reviewed.
 
 For model authors and agents, use the [model authoring guide](model-authoring.md) and the qualified API reference for your selected revision.
 

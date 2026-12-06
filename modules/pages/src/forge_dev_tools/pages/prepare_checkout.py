@@ -10,7 +10,11 @@ from pathlib import Path
 from forge_dev_tools.pages.git_source import GitSource
 
 _BRANCHES = ("main", "dev", "build/main", "build/dev", "build/test", "gh-pages")
-_INDICES = ("docs/history/snapshots.json", "docs/dhf/history/snapshots.json")
+_INDICES = (
+    "modules/archive/data/legacy-snapshots.json",
+    "docs/history/snapshots.json",
+    "docs/dhf/history/snapshots.json",
+)
 _SHA = re.compile(r"[0-9a-f]{40}")
 _MANIFEST = re.compile(r"step[0-9]{4}/manifest\.json")
 
@@ -61,6 +65,14 @@ def prepare_checkout(repo: Path, *, stable_only: bool = False) -> None:
     )
 
 
+def archive_index_path(files: set[str]) -> str | None:
+    """Resolve the single archive register in an exact Git source inventory."""
+    paths = files.intersection(_INDICES)
+    if len(paths) > 1:
+        raise ValueError("Mixed historical archive indices")
+    return next(iter(paths), None)
+
+
 def _advertised_refs(repo: Path, *, stable_only: bool = False) -> dict[str, str]:
     branches = _BRANCHES[:4] if stable_only else _BRANCHES
     patterns = [f"refs/heads/{name}" for name in branches]
@@ -89,11 +101,11 @@ def _required_sources(reader: GitSource) -> set[str]:
         source = reader.revision(f"refs/remotes/origin/{lane}")
         if source is not None:
             files = set(reader.files(source))
-            for path in _INDICES:
-                if path in files:
-                    data = json.loads(reader.read(source, path))
-                    for row in data["steps"].values():
-                        required.add(_source_sha(row["commit"]))
+            path = archive_index_path(files)
+            if path is not None:
+                data = json.loads(reader.read(source, path))
+                for row in data["steps"].values():
+                    required.add(_source_sha(row["commit"]))
         evidence = reader.revision(f"refs/remotes/origin/build/{lane}")
         if evidence is not None:
             for path in reader.files(evidence):

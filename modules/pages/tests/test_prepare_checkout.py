@@ -7,12 +7,20 @@ from pathlib import Path
 import pytest
 
 from forge_dev_tools.pages.git_source import GitSource
-from forge_dev_tools.pages.prepare_checkout import prepare_checkout
+from forge_dev_tools.pages.prepare_checkout import archive_index_path, prepare_checkout
 from forge_dev_tools.pages.publish import publish
 
 
-def test_exact_refs_and_historical_sources(tmp_path: Path) -> None:
-    repo, checkout, qualified, snapshot, unrelated = _repositories(tmp_path)
+@pytest.mark.parametrize(
+    "index_path",
+    [
+        "docs/history/snapshots.json",
+        "docs/dhf/history/snapshots.json",
+        "modules/archive/data/legacy-snapshots.json",
+    ],
+)
+def test_exact_refs_and_historical_sources(tmp_path: Path, index_path: str) -> None:
+    repo, checkout, qualified, snapshot, unrelated = _repositories(tmp_path, index_path)
     head = _git(checkout, "rev-parse", "HEAD")
     prepare_checkout(checkout)
     reader = GitSource(checkout)
@@ -31,6 +39,17 @@ def test_exact_refs_and_historical_sources(tmp_path: Path) -> None:
     assert reader.revision("refs/remotes/origin/unrelated") is None
     assert reader.revision("refs/tags/unrelated") is None
     assert reader.revision(unrelated) is None
+
+
+def test_archive_index_path_rejects_mixed_indices() -> None:
+    assert archive_index_path(set()) is None
+    with pytest.raises(ValueError, match="Mixed historical archive indices"):
+        archive_index_path(
+            {
+                "docs/dhf/history/snapshots.json",
+                "modules/archive/data/legacy-snapshots.json",
+            }
+        )
 
 
 def test_missing_required_source_does_not_render_from_current(tmp_path: Path) -> None:
@@ -84,7 +103,9 @@ def test_publish_from_shallow_checkout_preserves_history(tmp_path: Path) -> None
     assert _git(remote, "show", "gh-pages:dev/index.html") == "updated"
 
 
-def _repositories(tmp_path: Path) -> tuple[Path, Path, str, str, str]:
+def _repositories(
+    tmp_path: Path, index_path: str = "docs/dhf/history/snapshots.json"
+) -> tuple[Path, Path, str, str, str]:
     repo = tmp_path / "source"
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "main")
@@ -96,7 +117,7 @@ def _repositories(tmp_path: Path) -> tuple[Path, Path, str, str, str]:
     _commit(repo, "step.txt", "step0002")
     _commit(
         repo,
-        "docs/dhf/history/snapshots.json",
+        index_path,
         json.dumps({"steps": {"step0001": {"commit": snapshot}}}),
     )
     _git(repo, "branch", "dev")

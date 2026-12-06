@@ -2,6 +2,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from forge_dev_tools.modeling_render import render_cheatsheet, render_reference
 from forge_dev_tools.pages.generator import SiteGenerator, _modeling_pages
 from forge_dev_tools.pages.git_source import GitSource
@@ -484,7 +486,17 @@ def test_model_authoring_uses_qualified_snapshot(tmp_path: Path, monkeypatch) ->
     assert "Qualified authoring rules" in page
 
 
-def test_root_snapshot_preserves_historical_qualification(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "index_path",
+    [
+        "docs/history/snapshots.json",
+        "docs/dhf/history/snapshots.json",
+        "modules/archive/data/legacy-snapshots.json",
+    ],
+)
+def test_root_snapshot_preserves_historical_qualification(
+    tmp_path: Path, index_path: str
+) -> None:
     def git(*args: str) -> str:
         return subprocess.check_output(
             ["git", "-C", str(tmp_path), *args], text=True
@@ -506,7 +518,7 @@ def test_root_snapshot_preserves_historical_qualification(tmp_path: Path) -> Non
     (tmp_path / "step.txt").write_text("step0083\n")
     (tmp_path / "examples").mkdir()
     (tmp_path / "examples/model.py").write_text("model = Box(1, 2, 3)")
-    index = tmp_path / "docs/history/snapshots.json"
+    index = tmp_path / index_path
     index.parent.mkdir(parents=True)
     index.write_text(
         json.dumps(
@@ -529,6 +541,7 @@ def test_root_snapshot_preserves_historical_qualification(tmp_path: Path) -> Non
     )
     assert f"/{active}/examples/model.py" in page
     assert "model = Box(1, 2, 3)" in page
+    (tmp_path / "docs").mkdir(exist_ok=True)
     (tmp_path / "docs/plan.md").write_text("Changed plan")
     git("add", ".")
     git("commit", "-m", "plan")

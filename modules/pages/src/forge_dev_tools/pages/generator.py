@@ -15,6 +15,7 @@ from forge_dev_tools.modeling_render import (
     render_reference,
 )
 from forge_dev_tools.pages.git_source import GitSource
+from forge_dev_tools.pages.prepare_checkout import archive_index_path
 from forge_dev_tools.pages.site_data import write_developer_data, write_modeling_data
 from forge_dev_tools.pages.test_reports import TestReport, coverage_percent
 from forge_dev_tools.published_evidence import published_baseline
@@ -823,14 +824,9 @@ class SiteGenerator:
         return False
 
     def _archive_index(self, head: str, files: set[str]) -> dict[str, dict[str, str]]:
-        paths = files.intersection(
-            {"docs/history/snapshots.json", "docs/dhf/history/snapshots.json"}
-        )
-        if len(paths) > 1:
-            raise ValueError("Mixed DHF and legacy archive indices")
-        if not paths:
+        path = archive_index_path(files)
+        if path is None:
             return {}
-        (path,) = paths
         data = json.loads(self._source.read(head, path))
         if data.get("schema") != 1 or data.get("archive") != "archive/steps":
             raise ValueError("Invalid historical snapshot index")
